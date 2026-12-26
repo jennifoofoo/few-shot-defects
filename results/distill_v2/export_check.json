@@ -1,0 +1,165 @@
+{
+  "variants": {
+    "default": {
+      "per_channel": false,
+      "exclude_sensitive": false,
+      "excluded_nodes": 0,
+      "size_mb": 4.32,
+      "under_6mb": true,
+      "pt_vs_int8_cos": 0.96634,
+      "val": {
+        "auc": 0.7603,
+        "auc_ci95": [
+          0.7216,
+          0.7991
+        ],
+        "hit_rate": 0.5427,
+        "hit_rate_ci95": [
+          0.4922,
+          0.5959
+        ],
+        "mean_score": 0.6515
+      },
+      "per_category": {
+        "macaroni1": [
+          0.84,
+          0.7222
+        ],
+        "macaroni2": [
+          0.6529,
+          0.4828
+        ],
+        "capsules": [
+          0.681,
+          0.3164
+        ],
+        "candle": [
+          0.8671,
+          0.6494
+        ]
+      },
+      "seconds": 210.4
+    },
+    "per_channel": {
+      "per_channel": true,
+      "exclude_sensitive": false,
+      "excluded_nodes": 0,
+      "size_mb": 4.39,
+      "under_6mb": true,
+      "pt_vs_int8_cos": 0.9744,
+      "val": {
+        "auc": 0.7618,
+        "auc_ci95": [
+          0.7223,
+          0.8
+        ],
+        "hit_rate": 0.5358,
+        "hit_rate_ci95": [
+          0.4829,
+          0.5891
+        ],
+        "mean_score": 0.6488
+      },
+      "per_category": {
+        "macaroni1": [
+          0.8449,
+          0.7
+        ],
+        "macaroni2": [
+          0.6511,
+          0.5
+        ],
+        "capsules": [
+          0.6855,
+          0.3051
+        ],
+        "candle": [
+          0.8657,
+          0.6379
+        ]
+      },
+      "seconds": 226.8
+    },
+    "exclude_sensitive": {
+      "per_channel": false,
+      "exclude_sensitive": true,
+      "excluded_nodes": 2,
+      "size_mb": 4.77,
+      "under_6mb": true,
+      "pt_vs_int8_cos": 0.96408,
+      "val": {
+        "auc": 0.7553,
+        "auc_ci95": [
+          0.716,
+          0.7943
+        ],
+        "hit_rate": 0.5371,
+        "hit_rate_ci95": [
+          0.4812,
+          0.5906
+        ],
+        "mean_score": 0.6462
+      },
+      "per_category": {
+        "macaroni1": [
+          0.8349,
+          0.7
+        ],
+        "macaroni2": [
+          0.6578,
+          0.5345
+        ],
+        "capsules": [
+          0.6533,
+          0.3277
+        ],
+        "candle": [
+          0.8752,
+          0.5862
+        ]
+      },
+      "seconds": 198.8
+    },
+    "per_channel_exclude_sensitive": {
+      "per_channel": true,
+      "exclude_sensitive": true,
+      "excluded_nodes": 2,
+      "size_mb": 4.83,
+      "under_6mb": true,
+      "pt_vs_int8_cos": 0.97437,
+      "val": {
+        "auc": 0.7611,
+        "auc_ci95": [
+          0.7227,
+          0.7992
+        ],
+        "hit_rate": 0.5415,
+        "hit_rate_ci95": [
+          0.4893,
+          0.5944
+        ],
+        "mean_score": 0.6513
+      },
+      "per_category": {
+        "macaroni1": [
+          0.8362,
+          0.6833
+        ],
+        "macaroni2": [
+          0.6316,
+          0.5115
+        ],
+        "capsules": [
+          0.6822,
+          0.3277
+        ],
+        "candle": [
+          0.8943,
+          0.6437
+        ]
+      },
+      "seconds": 192.3
+    }
+  },
+  "selected": "default"
+}
