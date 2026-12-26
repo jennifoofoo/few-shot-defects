@@ -22,11 +22,9 @@ from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
 
 from distill_patch import VAL_CATEGORIES
-from fewshot_eval import MEAN, STD, OnnxModel, Teacher, extract, load_category, score
+from fewshot_eval import DEVICE, MEAN, STD, OnnxModel, Teacher, extract, load_category, score
 from patch_student import EvaPatchStudent
 from size_sweep import summary, wins
-
-DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 
 def load_manifest_by_source(manifest_path: Path):
