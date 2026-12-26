@@ -90,6 +90,11 @@ class BalancedManifestDataset(Dataset):
     def __init__(self, by_source: dict[str, list[Path]], steps_per_epoch: int, batch_size: int, transform):
         self.sources = sorted(by_source.keys())
         self.pools = [by_source[k] for k in self.sources]
+        missing = [str(p) for pool in self.pools for p in pool if not p.exists()]
+        if missing:
+            raise FileNotFoundError(
+                f"{len(missing)} manifest training images are missing (first: {missing[0]})"
+            )
         self.length = steps_per_epoch * batch_size
         self.transform = transform
 
@@ -98,14 +103,16 @@ class BalancedManifestDataset(Dataset):
 
     def __getitem__(self, idx):
         pool = self.pools[idx % len(self.pools)]
+        last_err = None
         for _ in range(5):
             path = pool[random.randrange(len(pool))]
             try:
                 img = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
                 return self.transform(img)
-            except Exception:
+            except Exception as exc:
+                last_err = exc
                 continue
-        return torch.zeros(3, 448, 448)
+        raise RuntimeError(f"Failed to load training image from source {self.sources[idx % len(self.pools)]}") from last_err
 
 
 def forward_with_pre_proj(student: EvaPatchStudent, x: torch.Tensor):
