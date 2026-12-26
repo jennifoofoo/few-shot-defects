@@ -62,12 +62,13 @@ def hash_one(path: Path):
 def collect_sources(data_root: Path):
     coco_ann = data_root / "coco/annotations/instances_val2017.json"
     ann = json.loads(coco_ann.read_text())
+    coco_dir = data_root / "coco/val2017"
     coco_files = sorted(
-        f"data/coco/val2017/{im['file_name']}"
+        str((coco_dir / im["file_name"]).relative_to(data_root.parent))
         for im in ann["images"]
         if im["license"] in ALLOWED_COCO_LICENSES
+        and (coco_dir / im["file_name"]).is_file()
     )
-    coco_files = [p for p in coco_files if (data_root.parent / p).exists()]
 
     caltech_dir = data_root / "caltech101/101_ObjectCategories"
     caltech_files = sorted(
