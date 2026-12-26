@@ -1,0 +1,22 @@
+{
+  "baseline_6block_int8": {
+    "path": "data/distill_v2/export_check/eva02_6_default.onnx",
+    "size_mb": 4.32,
+    "sha256": "4e51c79c9f6faf0e3ba864b6f5937cafe44ec0ef96a3d1c837f04c8dd7c60a97"
+  },
+  "recipe_C_seed42_int8": {
+    "path": "data/distill_v2/recipe_C_seed42/best_int8.onnx",
+    "size_mb": 4.4,
+    "sha256": "39c13741148f93e82cdbfaae462f07f9bac5ddb5dcffe2f5a3e1775d6c38a026"
+  },
+  "recipe_C_seed43_int8": {
+    "path": "data/distill_v2/recipe_C_seed43/best_int8.onnx",
+    "size_mb": 4.4,
+    "sha256": "f0a847019bed15afe57be91173946205312046a4a30b1e8055dbcec5958d5555"
+  },
+  "recipe_C_seed44_int8": {
+    "path": "data/distill_v2/recipe_C_seed44/best_int8.onnx",
+    "size_mb": 4.4,
+    "sha256": "9a868430df75e492a87b2defb36077e111b43b15aa7887c6cb0a62aee120ae08"
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "recipe": "C",
+  "base_for_d": null,
+  "seed": 42,
+  "config": {
+    "backbone_lr": 5e-05,
+    "proj_lr": 0.0003,
+    "anchor_weight": 0.5,
+    "rank_weight": 0.5,
+    "small_objects": false
+  },
+  "manifest_sha256": "a690a8d29a74868161a6e5afc9ae5cc7f6be11ab018f8c9a453827e599c97ee7",
+  "best_val_int8_mean_score": 0.6712,
+  "history": [
+    {
+      "epoch": 0,
+      "step": 0,
+      "loss": null,
+      "size_mb": 4.4,
+      "val_fp32": {
+        "auc": 0.7592,
+        "auc_ci95": [
+          0.7205,
+          0.7981
+        ],
+        "hit_rate": 0.5218,
+        "hit_rate_ci95": [
+          0.4671,
+          0.5772
+        ],
+        "mean_score": 0.6405
+      },
+      "val_int8": {
+        "auc": 0.7493,
+        "auc_ci95": [
+          0.7103,
+          0.7896
+        ],
+        "hit_rate": 0.5089,
+        "hit_rate_ci95": [
+          0.4561,
+          0.5626
+        ],
+        "mean_score": 0.6291
+      },
+      "per_category_int8": {
+        "macaroni1": [
+          0.8171,
+          0.6667
+        ],
+        "macaroni2": [
+          0.6385,
+          0.4828
+        ],
+        "capsules": [
+          0.6727,
+          0.2655
+        ],
+        "candle": [
+          0.869,
+          0.6207
+        ]
+      },
+      "seconds": 133.0
+    },
+    {
+      "epoch": 1,
+      "step": 400,
+      "loss": 0.75318,
+      "size_mb": 4.4,
+      "val_fp32": {
+        "auc": 0.7627,
+        "auc_ci95": [
+          0.7241,
+          0.802
+        ],
+        "hit_rate": 0.5755,
+        "hit_rate_ci95": [
+          0.521,
+          0.6297
+        ],
+        "mean_score": 0.6691
+      },
+      "val_int8": {
+        "auc": 0.7602,
+        "auc_ci95": [
+          0.7217,
+          0.7985
+        ],
+        "hit_rate": 0.5655,
+        "hit_rate_ci95": [
+          0.5104,
+          0.6168
+        ],
+        "mean_score": 0.6628
+      },
+      "per_category_int8": {
+        "macaroni1": [
+          0.7984,
+          0.6944
+        ],
+        "macaroni2": [
+          0.6731,
+          0.5517
+        ],
+        "capsules": [
+          0.6577,
+          0.4237
+        ],
+        "candle": [
+          0.9117,
+          0.592
+        ]
+      },
+      "seconds": 230.7
+    },
+    {
+      "epoch": 2,
+      "step": 800,
+      "loss": 0.5603,
+      "size_mb": 4.4,
+      "val_fp32": {
+        "auc": 0.7685,
+        "auc_ci95": [
+          0.7303,
+          0.8061
+        ],
+        "hit_rate": 0.5655,
+        "hit_rate_ci95": [
+          0.5115,
+          0.6195
+        ],
+        "mean_score": 0.667
+      },
+      "val_int8": {
+        "auc": 0.7697,
+        "auc_ci95": [
+          0.7312,
+          0.8078
+        ],
+        "hit_rate": 0.5727,
+        "hit_rate_ci95": [
+          0.5172,
+          0.6264
+        ],
+        "mean_score": 0.6712
+      },
+      "per_category_int8": {
+        "macaroni1": [
+          0.8131,
+          0.6944
+        ],
+        "macaroni2": [
+          0.6812,
+          0.5747
+        ],
+        "capsules": [
+          0.6797,
+          0.4181
+        ],
+        "candle": [
+          0.9047,
+          0.6034
+        ]
+      },
+      "seconds": 215.7
+    },
+    {
+      "epoch": 3,
+      "step": 1200,
+      "loss": 0.52051,
+      "size_mb": 4.4,
+      "val_fp32": {
+        "auc": 0.768,
+        "auc_ci95": [
+          0.7292,
+          0.8068
+        ],
+        "hit_rate": 0.5654,
+        "hit_rate_ci95": [
+          0.5106,
+          0.618
+        ],
+        "mean_score": 0.6667
+      },
+      "val_int8": {
+        "auc": 0.768,
+        "auc_ci95": [
+          0.7293,
+          0.8061
+        ],
+        "hit_rate": 0.5709,
+        "hit_rate_ci95": [
+          0.5182,
+          0.6245
+        ],
+        "mean_score": 0.6694
+      },
+      "per_category_int8": {
+        "macaroni1": [
+          0.8218,
+          0.7278
+        ],
+        "macaroni2": [
+          0.6778,
+          0.5632
+        ],
+        "capsules": [
+          0.6724,
+          0.4181
+        ],
+        "candle": [
+          0.9,
+          0.5747
+        ]
+      },
+      "seconds": 221.2
+    },
+    {
+      "epoch": 4,
+      "step": 1600,
+      "loss": 0.50711,
+      "size_mb": 4.4,
+      "val_fp32": {
+        "auc": 0.7675,
+        "auc_ci95": [
+          0.728,
+          0.8061
+        ],
+        "hit_rate": 0.5541,
+        "hit_rate_ci95": [
+          0.4982,
+          0.6079
+        ],
+        "mean_score": 0.6608
+      },
+      "val_int8": {
+        "auc": 0.7666,
+        "auc_ci95": [
+          0.7276,
+          0.8049
+        ],
+        "hit_rate": 0.5466,
+        "hit_rate_ci95": [
+          0.4944,
+          0.6005
+        ],
+        "mean_score": 0.6566
+      },
+      "per_category_int8": {
+        "macaroni1": [
+          0.8252,
+          0.7222
+        ],
+        "macaroni2": [
+          0.6568,
+          0.5345
+        ],
+        "capsules": [
+          0.6801,
+          0.4011
+        ],
+        "candle": [
+          0.9044,
+          0.5287
+        ]
+      },
+      "seconds": 197.0
+    }
+  ]
+}
