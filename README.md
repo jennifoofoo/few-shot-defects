@@ -24,6 +24,8 @@ The student is EVA-02 Tiny with 9 blocks, trained to reproduce DINOv2 features. 
 
 The validation categories are harder for every model. DINOv2 reaches 0.814 ROC-AUC and a 69.0% hit rate there, the student 0.744 and 47.2%.
 
+A pre-registered follow-up experiment ([docs/specs/distill-v2.md](docs/specs/distill-v2.md)) tested whether distilling DINOv2 into the 6-block EVA-02 Tiny model beats the same 6 blocks without training, using the same 8-bit export (`default` dynamic QUInt8, 4.4 MB vs 4.3 MB), a reproducible non-VisA training manifest (20,100 images from COCO CC-BY/PD, Caltech-101, and TudoBonus), 3 seeds, and a one-time evaluation on the VisA `pcb1-4` holdout. The best recipe on validation (low backbone LR, EVA feature anchor, and cross-image 1-NN ranking loss) beat the untrained 6-block baseline in all three seeds on holdout (0.898, 0.899, 0.902 vs 0.894; hit rate +3.4 percentage points), but the paired multi-seed bootstrap ROC-AUC gain on holdout crossed zero (+0.0054 [-0.0087, 0.0202]). On `pcb1-4`, the DINOv2 teacher itself scored lower (0.864 / 53.2%) than the untrained 6-block baseline (0.894 / 59.2%). Under the pre-registered rule the result is no measurable gain, so `web/` was left unchanged. Full results and curves are in `results/distill_v2/`.
+
 ### Model size
 
 ![Hit rate by model size for small, medium and large defects](results/size_sweep.png)
@@ -62,6 +64,23 @@ uv run python src/export_patch_onnx.py --teacher --out data/teacher_int8.onnx
 ```
 
 The student was trained with `src/distill_patch.py`. The script that builds its image list (`data/cache/distill_train_manifest.json`) and the arguments of the final run are not in the repository, so the training cannot be repeated exactly. The data sources are listed in `results/defect_distill_summary.json`.
+
+To repeat the pre-registered 6-block distillation experiment (`distill-v2`):
+
+```bash
+uv run python src/build_train_manifest.py --data-root data --out results/distill_v2/train_manifest.json
+uv run python src/export_check_v2.py --data data/visa --out results/distill_v2/export_check.json
+uv run python src/distill_v2.py --recipe C --seed 42
+uv run python src/distill_v2.py --recipe C --seed 43
+uv run python src/distill_v2.py --recipe C --seed 44
+uv run python src/plot_distill_v2.py
+uv run python src/eval_distill_v2.py \
+  --baseline data/distill_v2/export_check/eva02_6_default.onnx \
+  --seeds data/distill_v2/recipe_C_seed42/best_int8.onnx \
+          data/distill_v2/recipe_C_seed43/best_int8.onnx \
+          data/distill_v2/recipe_C_seed44/best_int8.onnx \
+  --out results/distill_v2/final_eval.json
+```
 
 ## Earlier experiment: grading refurbished appliances
 
