@@ -50,7 +50,7 @@ Hit rate on all eight categories, with defects split into thirds by area within 
 
 ## Cookies
 
-On 30 randomly drawn photos of damaged cookies from the [Industry Biscuit (Cookie)](https://www.kaggle.com/datasets/imonbilk/industry-biscuit-cookie-dataset) dataset, the circle was on the damage in 26 photos and unclear in 4. The previous version reached 23, with 3 unclear and 4 misses. The pictures were judged by eye, without knowing which version had produced them. The difference is too small to prove an improvement. ROC-AUC over 1,215 photos is 0.971, compared with 0.961 for the previous version. These are cropped industrial photos. A test with own phone photos is still open.
+On 30 randomly drawn photos of damaged cookies from the [Industry Biscuit (Cookie)](https://www.kaggle.com/datasets/imonbilk/industry-biscuit-cookie-dataset) dataset, the circle was on the damage in 26 photos and unclear in 4. The previous version reached 23, with 3 unclear and 4 misses. The pictures were judged by eye without knowing which version had produced them, and the difference is too small to prove an improvement. ROC-AUC over 1,215 photos is 0.971, compared with 0.961 for the previous version. These are cropped industrial photos. A test with own phone photos is still open.
 
 All numbers are in `results/`. Results of the 8-bit models vary slightly between machines.
 
