@@ -1,6 +1,8 @@
 # Few-shot defects
 
-This is a small experiment on finding damage in photos. The model has a size of 4.4 MB and only needs a few photos of intact objects to compare with.
+How small can a model be and still find damage in photos if it only gets a few pictures of intact objects?
+
+I was a bit bored and wanted to find out. With 4.4 MB it works well for simple objects and less well for circuit boards or photos with many small parts.
 
 ![Three damaged objects and the highlighted spots](results/examples.jpg)
 
