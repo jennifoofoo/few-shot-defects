@@ -1,6 +1,6 @@
 # Few-shot defects
 
-A small experiment: how small can a model get and still find damage from a few photos of intact objects?
+This is a small experiment on finding damage in photos. The model has a size of 4.4 MB and only needs a few photos of intact objects to compare with.
 
 ![Three damaged objects and the highlighted spots](results/examples.jpg)
 
@@ -8,9 +8,9 @@ The top row shows damaged objects, the bottom row what the model marks after see
 
 ## How it works
 
-A 4.4 MB network turns each photo into a grid of 32 x 32 patches. For a new photo, every patch is compared with the closest patch from 5 to 10 photos of intact objects, and patches without a close match are highlighted. It never sees a damaged object beforehand.
+The model divides each photo into 32 x 32 patches and compares every patch of a new photo with the patches from 5 to 10 photos of intact objects. If there is nothing similar, the patch is highlighted. Photos of damaged objects are not needed.
 
-The method comes from [PatchCore](https://arxiv.org/abs/2106.08265) and [AnomalyDINO](https://arxiv.org/abs/2405.14529). The network consists of the first 6 blocks of EVA-02 Tiny and was trained to copy the features of DINOv2, which is about 20 times larger.
+The method comes from [PatchCore](https://arxiv.org/abs/2106.08265) and [AnomalyDINO](https://arxiv.org/abs/2405.14529). The model is the first half of EVA-02 Tiny (6 of 12 blocks), trained to imitate DINOv2, which is about 20 times larger.
 
 ## Results
 
@@ -22,15 +22,15 @@ Measured on VisA with 10 intact photos per object. The hit rate is the share of 
 | Circuit boards | 0.873 | 67% |
 | Several small objects per photo | 0.789 | 61% |
 
-DINOv2 itself reaches 0.967 and 90% on the snacks, but with plain matching. Here the intact photos are also stored in three rotated versions and the background is ignored, which raises the hit rate by about 4 percentage points. On circuit boards this costs 0.02 ROC-AUC.
+DINOv2 reaches 0.967 and 90% on the snacks. It was tested without the two extra steps used here, which are adding rotated copies of the intact photos and ignoring the background. Together they raise the hit rate by about 4 percentage points, although ROC-AUC on circuit boards drops by 0.02.
 
-The training did not help measurably. The same network without it gives about the same results.
+The training made no measurable difference. The same 6 blocks without it do about as well.
 
-All models, the intervals and a test on cookies are in [docs/results.md](docs/results.md).
+More models, confidence intervals and a test on cookies are in [docs/results.md](docs/results.md).
 
 ## Limits
 
-It works best with one object on a plain background, and the objects have to look alike. Small or low-contrast damage is often missed. The most unusual patch is marked in every photo, including intact ones, so the result does not say whether an object is damaged. Phone photos have not been tested.
+The objects have to look alike and lie on a plain background, ideally one per photo. Small or faint damage is often missed. The model marks the most unusual patch in every photo, even if the object is intact, so it cannot tell whether something is damaged. I have not tested it with phone photos yet.
 
 ## Run it
 
@@ -43,4 +43,4 @@ uv run python src/matching_variants.py --data data/visa --split test \
   --models student=models/student.onnx --out data/test.json
 ```
 
-The results of the final version are in the row `student/rotate+mask`. The commands for training are in [docs/results.md](docs/results.md).
+The snack numbers from the table are in the row `student/rotate+mask`. The training commands are in [docs/results.md](docs/results.md).

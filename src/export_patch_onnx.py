@@ -1,13 +1,12 @@
 import argparse
-from pathlib import Path
 import time
+from pathlib import Path
 
 import numpy as np
 import onnxruntime as ort
-from onnxruntime.quantization import QuantType, quantize_dynamic
 import torch
+from onnxruntime.quantization import QuantType, quantize_dynamic
 
-from fewshot_eval import Teacher
 from patch_student import EvaPatchStudent, PatchStudent
 
 
@@ -30,7 +29,6 @@ def export_and_verify(model, out_onnx: Path, quantize_int8: bool = True):
         dynamo=False,
     )
 
-    # Check FP32 exact parity first
     sess_fp32 = ort.InferenceSession(str(fp32_path), providers=["CPUExecutionProvider"])
     y_fp32 = sess_fp32.run(None, {"image": x.numpy()})[0]
     fp32_max_diff = float(np.abs(y_pt - y_fp32).max())
@@ -45,8 +43,7 @@ def export_and_verify(model, out_onnx: Path, quantize_int8: bool = True):
         y_q = sess_q.run(None, {"image": x.numpy()})[0]
         ms = (time.perf_counter() - t0) * 1000
         q_cos = float((y_pt * y_q).sum(-1).mean())
-        q_max_diff = float(np.abs(y_pt - y_q).max())
-        # Also verify pairwise patch-distance parity (what PatchCore actually computes!)
+        # The distances between patches matter more than the features
         d_pt = 1.0 - (y_pt[0] @ y_pt[0].T)
         d_q = 1.0 - (y_q[0] @ y_q[0].T)
         d_mae = float(np.abs(d_pt - d_q).mean())
@@ -61,7 +58,7 @@ def export_and_verify(model, out_onnx: Path, quantize_int8: bool = True):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", type=Path, help="Student checkpoint .pt (omit with --teacher)")
-    ap.add_argument("--teacher", action="store_true", help="Export 8-bit quantized DINOv2 Teacher (Plan B)")
+    ap.add_argument("--teacher", action="store_true", help="Export DINOv2 instead of a student")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--fp32", action="store_true", help="Export FP32 instead of INT8")
     args = ap.parse_args()

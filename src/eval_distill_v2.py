@@ -35,7 +35,10 @@ def paired_difference_multi_seed(seed_results_list, baseline_results, n_boot=N_B
     per_seed_diffs = []
     for sr in seed_results_list:
         d = np.mean(
-            [(wa.mean() - wb.mean(), np.nanmean(ha) - np.nanmean(hb)) for (wa, ha), (wb, hb) in zip(sr, baseline_results)],
+            [
+                (wa.mean() - wb.mean(), np.nanmean(ha) - np.nanmean(hb))
+                for (wa, ha), (wb, hb) in zip(sr, baseline_results)
+            ],
             axis=0,
         )
         per_seed_diffs.append(d)
@@ -143,9 +146,7 @@ def main():
         base_res = raw["baseline_6block_int8"][s_name]
         report["paired_vs_baseline"][s_name] = {
             "multi_seed": paired_difference_multi_seed(seed_list, base_res),
-            "per_seed": {
-                k: paired_difference(raw[k][s_name], base_res) for k in seed_keys
-            },
+            "per_seed": {k: paired_difference(raw[k][s_name], base_res) for k in seed_keys},
         }
 
     base_holdout_auc = report["models"]["baseline_6block_int8"]["holdout"]["auc"]

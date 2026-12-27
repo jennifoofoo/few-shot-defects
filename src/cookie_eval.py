@@ -1,6 +1,6 @@
 """ROC-AUC on the Industry Biscuit (Cookie) dataset with the ten intact photos listed in results/cookie_test.json.
 
-    uv run python src/cookie_eval.py --data data/cookie/IndustryBiscuit --onnx models/student.onnx
+uv run python src/cookie_eval.py --data data/cookie/IndustryBiscuit --onnx models/student.onnx
 """
 
 import argparse
@@ -9,9 +9,9 @@ import json
 from pathlib import Path
 
 import numpy as np
+import torch
 from PIL import Image
 from sklearn.metrics import roc_auc_score
-import torch
 
 from fewshot_eval import MEAN, SIZE, STD, OnnxModel
 from matching_variants import turned, variants
@@ -49,7 +49,9 @@ def main():
     for kind in ("all", "Defect_Shape", "Defect_Object", "Defect_Color"):
         damaged = scores[kinds != "Defect_No"] if kind == "all" else scores[kinds == kind]
         y = np.r_[np.zeros(len(intact)), np.ones(len(damaged))]
-        print(f"{kind:14s} {len(damaged)} damaged, {len(intact)} intact, AUC {roc_auc_score(y, np.r_[intact, damaged]):.4f}")
+        print(
+            f"{kind:14s} {len(damaged)} damaged, {len(intact)} intact, AUC {roc_auc_score(y, np.r_[intact, damaged]):.4f}"
+        )
 
 
 if __name__ == "__main__":

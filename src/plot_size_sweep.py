@@ -25,10 +25,27 @@ def main():
             y = [m["hit_rate_by_defect_size"][size] * 100 for m in line]
             ax.plot(x, y, color=color, lw=2, marker="o", ms=8, mec="white", mew=1.5, label=label)
         s = models["student"]
-        ax.plot(s["size_mb"], s["hit_rate_by_defect_size"][size] * 100, "D", color="#00b894", ms=10, mec="white", mew=1.5, label="Distilled student")
+        ax.plot(
+            s["size_mb"],
+            s["hit_rate_by_defect_size"][size] * 100,
+            "D",
+            color="#00b894",
+            ms=10,
+            mec="white",
+            mew=1.5,
+            label="Distilled student",
+        )
         chance = data["chance_by_defect_size"][size] * 100
         ax.axhline(chance, color=MUTED, lw=1.5, ls=(0, (4, 3)))
-        ax.annotate(f"Chance {chance:.0f}%", (24.5, chance), (0, 5), textcoords="offset points", ha="right", color=MUTED, fontsize=9)
+        ax.annotate(
+            f"Chance {chance:.0f}%",
+            (24.5, chance),
+            (0, 5),
+            textcoords="offset points",
+            ha="right",
+            color=MUTED,
+            fontsize=9,
+        )
         area = data["median_defect_area_percent"][size]
         ax.set_title(f"{size.capitalize()} defects (median {area:.2f}% of the photo)", fontsize=11, loc="left")
         ax.set(xlim=(0, 25), ylim=(0, 100), xlabel="8-bit ONNX size in MB")
@@ -40,7 +57,9 @@ def main():
         ax.xaxis.label.set_color(MUTED)
     axes[0].yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
     axes[0].set_ylabel("Hit rate", color=MUTED)
-    fig.legend(*axes[0].get_legend_handles_labels(), loc="upper left", ncols=3, frameon=False, bbox_to_anchor=(0.045, 1.0))
+    fig.legend(
+        *axes[0].get_legend_handles_labels(), loc="upper left", ncols=3, frameon=False, bbox_to_anchor=(0.045, 1.0)
+    )
     fig.tight_layout(rect=(0, 0, 1, 0.92))
     fig.savefig(RESULTS / "size_sweep.png", dpi=160, facecolor="white")
 

@@ -177,7 +177,9 @@ def main():
         m["size_mb"] = round(m["size_mb"], 2)
         m["test"] = summary([r[c] for c in TEST_CATEGORIES])
         m["validation"] = summary([r[c] for c in VAL_CATEGORIES])
-        m["per_category"] = {c: [round(float(r[c][0].mean()), 4), round(float(np.nanmean(r[c][1])), 4)] for c in categories}
+        m["per_category"] = {
+            c: [round(float(r[c][0].mean()), 4), round(float(np.nanmean(r[c][1])), 4)] for c in categories
+        }
         m["hit_rate_by_defect_size"] = by_size(hits, within)
         m["hit_rate_by_defect_size_pooled"] = by_size(hits, pooled)
 

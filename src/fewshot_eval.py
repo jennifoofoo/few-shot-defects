@@ -8,18 +8,18 @@ photo by its distance to the closest stored patch. Nothing is trained here.
 """
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
 import json
-from pathlib import Path
 import random
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import numpy as np
-from PIL import Image
-from sklearn.metrics import roc_auc_score
 import timm
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from PIL import Image
+from sklearn.metrics import roc_auc_score
 
 TEST_CATEGORIES = ["cashew", "chewinggum", "fryum", "pipe_fryum"]
 SIZE = 448

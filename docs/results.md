@@ -54,9 +54,17 @@ On 30 randomly drawn photos of damaged cookies from the [Industry Biscuit (Cooki
 
 All numbers are in `results/`. Results of the 8-bit models vary slightly between machines.
 
-## Repeat the training
+## Repeat the experiments
 
 The first student was trained with `src/distill_patch.py`. The script that builds its image list (`data/cache/distill_train_manifest.json`) and the arguments of the final run are not in the repository, so the training cannot be repeated exactly. The data sources are listed in `results/defect_distill_summary.json`.
+
+The comparison by model size, its chart and the cookie numbers come from these scripts:
+
+```bash
+uv run python src/size_sweep.py --data data/visa
+uv run python src/plot_size_sweep.py
+uv run python src/cookie_eval.py --data data/cookie/IndustryBiscuit --onnx models/student.onnx
+```
 
 To train the current student (`distill-v2`):
 

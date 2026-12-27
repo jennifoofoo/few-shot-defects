@@ -1,19 +1,19 @@
 """Step 3: compare 8-bit ONNX export settings on the untrained 6-block EVA-02 Tiny baseline (val only).
 
-    uv run python src/export_check_v2.py --data data/visa --out results/distill_v2/export_check.json
+uv run python src/export_check_v2.py --data data/visa --out results/distill_v2/export_check.json
 """
 
 import argparse
 import json
-from pathlib import Path
 import time
+from pathlib import Path
 
 import numpy as np
 import onnx
 import onnxruntime as ort
-from onnxruntime.quantization import QuantType, quantize_dynamic
 import torch
 import torch.nn as nn
+from onnxruntime.quantization import QuantType, quantize_dynamic
 
 from distill_patch import VAL_CATEGORIES
 from fewshot_eval import OnnxModel, extract, load_category, score
@@ -45,11 +45,7 @@ def sensitive_nodes(fp32_path: Path):
         if node.op_type not in {"MatMul", "Gemm", "Conv"}:
             continue
         name = node.name
-        if (
-            name.startswith("/patch_embed/")
-            or name.startswith("/proj/")
-            or name.startswith("/blocks.5/attn/proj/")
-        ):
+        if name.startswith("/patch_embed/") or name.startswith("/proj/") or name.startswith("/blocks.5/attn/proj/"):
             exclude.append(name)
     return exclude
 

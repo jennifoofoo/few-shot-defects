@@ -7,7 +7,7 @@ GRID = 32
 
 
 class ContextBlock(nn.Module):
-    """Lightweight depthwise-7x7 + pointwise residual block with global context."""
+    """Residual block with a 7x7 depthwise convolution and global context."""
 
     def __init__(self, dim):
         super().__init__()
@@ -24,7 +24,7 @@ class ContextBlock(nn.Module):
 
 
 class PatchStudent(nn.Module):
-    """Compact multi-scale FPN student outputting L2-normalized [B, 1024, D] patch features."""
+    """CNN student with features from three scales. Returns L2-normalized [B, 1024, D] patch features."""
 
     def __init__(self, backbone="mobilenetv3_small_100", out_dim=384, mid_dim=160, n_blocks=2, pretrained=True):
         super().__init__()
@@ -68,7 +68,7 @@ class PatchStudent(nn.Module):
 
 
 class EvaPatchStudent(nn.Module):
-    """Compact EVA-02 Tiny ViT-patch14 student outputting L2-normalized [B, 1024, D] patch features."""
+    """First blocks of EVA-02 Tiny. Returns L2-normalized [B, 1024, D] patch features."""
 
     def __init__(self, out_dim=384, n_blocks=9, pretrained=True):
         super().__init__()
@@ -94,4 +94,3 @@ class EvaPatchStudent(nn.Module):
             x = blk(x, rope=rope)
         x = self.net.norm(x)
         return F.normalize(self.proj(x[:, 1:]), dim=-1)
-

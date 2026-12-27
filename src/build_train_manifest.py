@@ -1,12 +1,12 @@
 """Build the non-VisA training image manifest with SHA-256 hashes and VisA duplicate check.
 
-    uv run python src/build_train_manifest.py --data-root data --out results/distill_v2/train_manifest.json
+uv run python src/build_train_manifest.py --data-root data --out results/distill_v2/train_manifest.json
 """
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -66,23 +66,14 @@ def collect_sources(data_root: Path):
     coco_files = sorted(
         str((coco_dir / im["file_name"]).relative_to(data_root.parent))
         for im in ann["images"]
-        if im["license"] in ALLOWED_COCO_LICENSES
-        and (coco_dir / im["file_name"]).is_file()
+        if im["license"] in ALLOWED_COCO_LICENSES and (coco_dir / im["file_name"]).is_file()
     )
 
     caltech_dir = data_root / "caltech101/101_ObjectCategories"
-    caltech_files = sorted(
-        str(p.relative_to(data_root.parent))
-        for p in caltech_dir.rglob("*.jpg")
-        if p.is_file()
-    )
+    caltech_files = sorted(str(p.relative_to(data_root.parent)) for p in caltech_dir.rglob("*.jpg") if p.is_file())
 
     tudo_dir = data_root / "tudobonus/all_img"
-    tudo_files = sorted(
-        str(p.relative_to(data_root.parent))
-        for p in tudo_dir.rglob("*.jpg")
-        if p.is_file()
-    )
+    tudo_files = sorted(str(p.relative_to(data_root.parent)) for p in tudo_dir.rglob("*.jpg") if p.is_file())
 
     sources = [
         {
@@ -111,7 +102,8 @@ def collect_sources(data_root: Path):
 
 def check_visa_duplicates(train_hashes, train_dhashes, train_paths, visa_root: Path, max_hamming=4):
     visa_paths = sorted(
-        p for p in visa_root.rglob("*")
+        p
+        for p in visa_root.rglob("*")
         if p.is_file() and p.suffix.lower() in {".jpg", ".jpeg", ".png"} and "Masks" not in p.parts
     )
     with ThreadPoolExecutor(max_workers=8) as ex:
@@ -126,14 +118,16 @@ def check_visa_duplicates(train_hashes, train_dhashes, train_paths, visa_root: P
         if vsha in train_sha_set:
             exact.append(str(vp.relative_to(visa_root.parent.parent)))
         xor = np.bitwise_xor(train_dh, np.uint64(vdh))
-        # Popcount via uint8 view
+        # Count the differing bits
         bytes_view = xor.view(np.uint8).reshape(-1, 8)
         lut = np.array([bin(i).count("1") for i in range(256)], dtype=np.uint8)
         ham = lut[bytes_view].sum(axis=1)
         min_h = int(ham.min())
         if min_h <= max_hamming:
             idx = int(ham.argmin())
-            near.append({"visa": str(vp.relative_to(visa_root.parent.parent)), "train": train_paths[idx], "hamming": min_h})
+            near.append(
+                {"visa": str(vp.relative_to(visa_root.parent.parent)), "train": train_paths[idx], "hamming": min_h}
+            )
 
     return {
         "visa_images_checked": len(visa_paths),
@@ -173,16 +167,13 @@ def main():
         train_hashes, train_dhashes, [e["path"] for e in entries], args.data_root.resolve() / "visa", args.max_hamming
     )
 
-    manifest_hash = hashlib.sha256(
-        "\n".join(f"{e['path']}:{e['sha256']}" for e in entries).encode()
-    ).hexdigest()
+    manifest_hash = hashlib.sha256("\n".join(f"{e['path']}:{e['sha256']}" for e in entries).encode()).hexdigest()
 
     out = {
         "manifest_sha256": manifest_hash,
         "total_images": len(entries),
         "sources": [
-            {"id": s["id"], "name": s["name"], "license": s["license"], "count": len(s["paths"])}
-            for s in sources
+            {"id": s["id"], "name": s["name"], "license": s["license"], "count": len(s["paths"])} for s in sources
         ],
         "visa_duplicate_check": dup_report,
         "images": entries,

@@ -8,16 +8,16 @@ and selects exclusively on VisA validation categories (macaroni1, macaroni2, cap
 
 import argparse
 import json
-from pathlib import Path
 import random
 import time
+from pathlib import Path
 
 import numpy as np
-from onnxruntime.quantization import QuantType, quantize_dynamic
-from PIL import Image, ImageOps
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from onnxruntime.quantization import QuantType, quantize_dynamic
+from PIL import Image, ImageOps
 from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
 
@@ -55,7 +55,7 @@ class SmallObjectPad:
         s = random.uniform(*self.scale_range)
         nw, nh = max(32, int(w * s)), max(32, int(h * s))
         small = img.resize((nw, nh), Image.BILINEAR)
-        # Sample border fill from image corners to avoid stark synthetic edges
+        # Fill the border with the mean color of the photo
         bg = img.resize((1, 1), Image.BILINEAR).getpixel((0, 0))
         canvas = Image.new("RGB", (w, h), bg)
         ox = random.randint(0, max(0, w - nw))
@@ -71,16 +71,18 @@ def make_transform(small_objects: bool = False):
         crop_scale = (0.3, 1.0)
     else:
         crop_scale = (0.6, 1.0)
-    ops.extend([
-        transforms.RandomResizedCrop(448, scale=crop_scale, ratio=(0.8, 1.25)),
-        transforms.RandomHorizontalFlip(),
-        transforms.RandomVerticalFlip(p=0.2),
-        transforms.RandomApply([transforms.RandomRotation(15)], p=0.4),
-        transforms.ColorJitter(brightness=0.25, contrast=0.25, saturation=0.2, hue=0.05),
-        transforms.RandomApply([transforms.GaussianBlur(kernel_size=5, sigma=(0.1, 1.5))], p=0.25),
-        transforms.ToTensor(),
-        transforms.Normalize(MEAN, STD),
-    ])
+    ops.extend(
+        [
+            transforms.RandomResizedCrop(448, scale=crop_scale, ratio=(0.8, 1.25)),
+            transforms.RandomHorizontalFlip(),
+            transforms.RandomVerticalFlip(p=0.2),
+            transforms.RandomApply([transforms.RandomRotation(15)], p=0.4),
+            transforms.ColorJitter(brightness=0.25, contrast=0.25, saturation=0.2, hue=0.05),
+            transforms.RandomApply([transforms.GaussianBlur(kernel_size=5, sigma=(0.1, 1.5))], p=0.25),
+            transforms.ToTensor(),
+            transforms.Normalize(MEAN, STD),
+        ]
+    )
     return transforms.Compose(ops)
 
 
@@ -90,9 +92,7 @@ class BalancedManifestDataset(Dataset):
         self.pools = [by_source[k] for k in self.sources]
         missing = [str(p) for pool in self.pools for p in pool if not p.exists()]
         if missing:
-            raise FileNotFoundError(
-                f"{len(missing)} manifest training images are missing (first: {missing[0]})"
-            )
+            raise FileNotFoundError(f"{len(missing)} manifest training images are missing (first: {missing[0]})")
         self.length = steps_per_epoch * batch_size
         self.transform = transform
 
@@ -110,7 +110,9 @@ class BalancedManifestDataset(Dataset):
             except Exception as exc:
                 last_err = exc
                 continue
-        raise RuntimeError(f"Failed to load training image from source {self.sources[idx % len(self.pools)]}") from last_err
+        raise RuntimeError(
+            f"Failed to load training image from source {self.sources[idx % len(self.pools)]}"
+        ) from last_err
 
 
 def forward_with_pre_proj(student: EvaPatchStudent, x: torch.Tensor):
@@ -127,14 +129,16 @@ def forward_with_pre_proj(student: EvaPatchStudent, x: torch.Tensor):
     return proj_l2, pre_l2
 
 
-def cross_image_nn_loss(s_feats: torch.Tensor, t_feats: torch.Tensor, n_query: int = 64, n_bank: int = 256, temp: float = 0.1):
-    """Cross-image 1-NN similarity & soft-neighborhood ranking loss across images in a batch."""
+def cross_image_nn_loss(
+    s_feats: torch.Tensor, t_feats: torch.Tensor, n_query: int = 64, n_bank: int = 256, temp: float = 0.1
+):
+    """Teaches the student to rank the patches of another image like the teacher."""
     b, n, d = s_feats.shape
     if b < 2:
         return s_feats.new_tensor(0.0)
     device = s_feats.device
     q_idx = torch.randint(0, n, (n_query,), device=device)
-    # Pair each image b with the cyclically shifted batch as the cross-image bank
+    # Compare each image with the next one in the batch
     s_other = torch.roll(s_feats, shifts=1, dims=0)
     t_other = torch.roll(t_feats, shifts=1, dims=0)
     k_idx = torch.randint(0, n, (n_bank,), device=device)
@@ -147,9 +151,9 @@ def cross_image_nn_loss(s_feats: torch.Tensor, t_feats: torch.Tensor, n_query: i
     sim_s = torch.bmm(sq, sk.transpose(1, 2))  # [B, Q, K]
     sim_t = torch.bmm(tq, tk.transpose(1, 2))
 
-    # 1) Match nearest-neighbor similarity directly (PatchCore/AnomalyDINO score)
+    # Similarity to the closest patch
     loss_max = F.smooth_l1_loss(sim_s.max(dim=-1).values, sim_t.max(dim=-1).values)
-    # 2) Match soft neighborhood ranking over cross-image patches
+    # Ranking of all patches
     p_t = F.softmax(sim_t / temp, dim=-1)
     log_p_s = F.log_softmax(sim_s / temp, dim=-1)
     loss_kl = F.kl_div(log_p_s, p_t, reduction="batchmean") / n_query
@@ -203,7 +207,7 @@ def compute_losses(
 
 
 def export_int8_default(student: EvaPatchStudent, out_onnx: Path, tmp_fp32: Path):
-    """Export 6-block student using the Step 3 selected 8-bit setting (default QUInt8)."""
+    """8-bit export with the setting chosen in export_check_v2.py."""
     is_id = isinstance(student.proj, nn.Identity)
     out_dim = 192 if is_id else student.proj.out_features
     m = EvaPatchStudent(n_blocks=student.n_blocks, out_dim=out_dim, pretrained=False)
@@ -215,9 +219,13 @@ def export_int8_default(student: EvaPatchStudent, out_onnx: Path, tmp_fp32: Path
     tmp_fp32.parent.mkdir(parents=True, exist_ok=True)
     out_onnx.parent.mkdir(parents=True, exist_ok=True)
     torch.onnx.export(
-        m, x, str(tmp_fp32),
-        input_names=["image"], output_names=["patches"],
-        opset_version=18, dynamo=False,
+        m,
+        x,
+        str(tmp_fp32),
+        input_names=["image"],
+        output_names=["patches"],
+        opset_version=18,
+        dynamo=False,
     )
     quantize_dynamic(str(tmp_fp32), str(out_onnx), weight_type=QuantType.QUInt8, per_channel=False)
     tmp_fp32.unlink(missing_ok=True)
@@ -283,7 +291,7 @@ def recipe_config(recipe: str, base_for_d: str = "B"):
         cfg["small_objects"] = True
         return cfg
     if r == "E":
-        # 192-dim identity head + pure relational/neighborhood distillation (pre-registered)
+        # No projection, only relations between patches
         cfg.update(
             backbone_lr=3e-5,
             proj_lr=0.0,
@@ -298,15 +306,18 @@ def recipe_config(recipe: str, base_for_d: str = "B"):
 
 def save_checkpoint(path: Path, student, optimizer, scheduler, epoch: int, step: int, history: list, best_score: float):
     path.parent.mkdir(parents=True, exist_ok=True)
-    torch.save({
-        "epoch": epoch,
-        "step": step,
-        "model": student.state_dict(),
-        "optimizer": optimizer.state_dict(),
-        "scheduler": scheduler.state_dict(),
-        "history": history,
-        "best_score": best_score,
-    }, path)
+    torch.save(
+        {
+            "epoch": epoch,
+            "step": step,
+            "model": student.state_dict(),
+            "optimizer": optimizer.state_dict(),
+            "scheduler": scheduler.state_dict(),
+            "history": history,
+            "best_score": best_score,
+        },
+        path,
+    )
 
 
 def load_checkpoint(path: Path, student, optimizer=None, scheduler=None):
@@ -397,7 +408,7 @@ def main():
         start_epoch = last_epoch + 1
         print(f"Resumed from epoch {last_epoch}, step {global_step}, best_score={best_score:.4f}", flush=True)
     else:
-        # Step 0 evaluation (PyTorch + 8-bit ONNX)
+        # Before training
         t0 = time.perf_counter()
         fp32_val, fp32_cat = eval_val_pytorch(student, args.visa_dir)
         step0_onnx = run_dir / "epoch0_int8.onnx"
@@ -426,7 +437,9 @@ def main():
 
     tf = make_transform(small_objects=cfg["small_objects"])
     ds = BalancedManifestDataset(by_source, args.steps_per_epoch, args.batch_size, tf)
-    dl = DataLoader(ds, batch_size=args.batch_size, shuffle=True, num_workers=4, pin_memory=(DEVICE == "cuda"), drop_last=True)
+    dl = DataLoader(
+        ds, batch_size=args.batch_size, shuffle=True, num_workers=4, pin_memory=(DEVICE == "cuda"), drop_last=True
+    )
 
     for epoch in range(start_epoch, args.epochs + 1):
         t0 = time.perf_counter()
@@ -444,8 +457,10 @@ def main():
             with torch.amp.autocast("cuda", enabled=(DEVICE == "cuda")):
                 s_feats, s_pre = forward_with_pre_proj(student, imgs)
                 loss, _ = compute_losses(
-                    s_feats, t_feats,
-                    s_pre=s_pre, anchor_pre=anchor_pre,
+                    s_feats,
+                    t_feats,
+                    s_pre=s_pre,
+                    anchor_pre=anchor_pre,
                     anchor_weight=cfg["anchor_weight"],
                     rank_weight=cfg["rank_weight"],
                     cos_weight=cfg["cos_weight"],

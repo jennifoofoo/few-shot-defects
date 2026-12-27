@@ -1,13 +1,13 @@
 import argparse
 import json
-from pathlib import Path
 import random
 import time
+from pathlib import Path
 
 import numpy as np
-from PIL import Image
 import torch
 import torch.nn.functional as F
+from PIL import Image
 from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
 
@@ -20,16 +20,20 @@ VAL_CATEGORIES = ["macaroni1", "macaroni2", "capsules", "candle"]
 class UnlabeledPhotoDataset(Dataset):
     def __init__(self, paths, min_scale=0.35):
         self.paths = paths
-        self.tf = transforms.Compose([
-            transforms.RandomResizedCrop(SIZE, scale=(min_scale, 1.0), ratio=(0.8, 1.25)),
-            transforms.RandomHorizontalFlip(p=0.5),
-            transforms.RandomVerticalFlip(p=0.25),
-            transforms.RandomApply([transforms.RandomRotation(25, fill=128)], p=0.6),
-            transforms.RandomApply([transforms.ColorJitter(brightness=0.25, contrast=0.25, saturation=0.2, hue=0.04)], p=0.7),
-            transforms.RandomApply([transforms.GaussianBlur(kernel_size=5, sigma=(0.1, 1.2))], p=0.25),
-            transforms.ToTensor(),
-            transforms.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225)),
-        ])
+        self.tf = transforms.Compose(
+            [
+                transforms.RandomResizedCrop(SIZE, scale=(min_scale, 1.0), ratio=(0.8, 1.25)),
+                transforms.RandomHorizontalFlip(p=0.5),
+                transforms.RandomVerticalFlip(p=0.25),
+                transforms.RandomApply([transforms.RandomRotation(25, fill=128)], p=0.6),
+                transforms.RandomApply(
+                    [transforms.ColorJitter(brightness=0.25, contrast=0.25, saturation=0.2, hue=0.04)], p=0.7
+                ),
+                transforms.RandomApply([transforms.GaussianBlur(kernel_size=5, sigma=(0.1, 1.2))], p=0.25),
+                transforms.ToTensor(),
+                transforms.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225)),
+            ]
+        )
 
     def __len__(self):
         return len(self.paths)
@@ -72,14 +76,16 @@ def main():
     random.seed(42)
 
     manifest = json.loads(Path("data/cache/distill_train_manifest.json").read_text())
-    # Balance sources so COCO diverse scenes & VisA pcb close-ups are not drowned out by TudoBonus
+    # Equal share per source, because they differ a lot in size
     all_paths = manifest["paths"]
     coco = [p for p in all_paths if "data/coco/" in p]
     caltech = [p for p in all_paths if "data/caltech101/" in p]
     tudo = [p for p in all_paths if "data/tudobonus/" in p]
     pcb = [p for p in all_paths if "data/visa/" in p]
     paths = coco * 4 + caltech + tudo[:5000] + pcb * 2
-    print(f"Training {args.backbone} (mid={args.mid_dim}, blocks={args.n_blocks}) on {len(paths)} balanced samples (from {len(all_paths)} unique)...")
+    print(
+        f"Training {args.backbone} (mid={args.mid_dim}, blocks={args.n_blocks}) on {len(paths)} balanced samples (from {len(all_paths)} unique)..."
+    )
 
     teacher = Teacher().eval().to(DEVICE)
     for p in teacher.parameters():
@@ -96,7 +102,7 @@ def main():
         student.load_state_dict(ck["state_dict"])
         print(f"Resumed weights from {args.resume}")
     n_params = sum(p.numel() for p in student.parameters())
-    print(f"Student params: {n_params/1e6:.3f}M (est FP32 ONNX: {n_params*4/1e6:.2f} MB)")
+    print(f"Student params: {n_params / 1e6:.3f}M (est FP32 ONNX: {n_params * 4 / 1e6:.2f} MB)")
 
     dl = DataLoader(
         UnlabeledPhotoDataset(paths),
@@ -142,7 +148,7 @@ def main():
                 else:
                     loss_cos = (1.0 - cos_sim).mean()
 
-                # Cross-image relational geometry loss (PatchCore nearest-neighbor geometry)
+                # Similarities between patches of different images
                 flat_s = s_feats.reshape(-1, 384)
                 flat_t = t_feats.reshape(-1, 384)
                 idx = torch.randint(0, flat_s.shape[0], (256,), device=DEVICE)
@@ -150,7 +156,7 @@ def main():
                 gt = flat_t[idx] @ flat_t[idx].T
                 loss_rel = F.smooth_l1_loss(gs, gt)
 
-                # Intra-image spatial contrast loss (teaches sharp local defect vs background contrast)
+                # Similarities between patches of the same image
                 i_idx = torch.randint(0, 1024, (128,), device=DEVICE)
                 si = s_feats[:, i_idx, :]  # (B, 128, 384)
                 ti = t_feats[:, i_idx, :]
@@ -177,7 +183,7 @@ def main():
         v_auc, v_hit = val["mean"]["auc"], val["mean"]["hit_rate"]
         combo = 0.5 * v_auc + 0.5 * v_hit
         print(
-            f"Ep {ep}/{args.epochs} ({dt:.1f}s) | loss={loss_sum/n_batches:.4f} cos={cos_sum/n_batches:.4f} | "
+            f"Ep {ep}/{args.epochs} ({dt:.1f}s) | loss={loss_sum / n_batches:.4f} cos={cos_sum / n_batches:.4f} | "
             f"VAL AUC={v_auc:.3f} hit={v_hit:.1%} "
             f"(mac1={val['macaroni1']['auc']:.3f}/{val['macaroni1']['hit_rate']:.0%}, "
             f"mac2={val['macaroni2']['auc']:.3f}/{val['macaroni2']['hit_rate']:.0%}, "

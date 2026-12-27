@@ -1,12 +1,13 @@
 """Plot Step 4 validation curves (ROC-AUC, hit rate, FP32 vs 8-bit INT8) against training steps.
 
-    uv run python src/plot_distill_v2.py
+uv run python src/plot_distill_v2.py
 """
 
 import json
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
