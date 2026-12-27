@@ -9,7 +9,7 @@
 - Pre-registered in `docs/specs/distill-v2.md` before any new training.
 - Training data (`results/distill_v2/train_manifest.json`, `manifest_sha256: a690a8d29a74...`): 20,100 images with zero VisA images (COCO `val2017` CC BY / CC BY-SA / public domain: 1,279; Caltech-101 CC BY 4.0: 9,144; TudoBonus CC BY 4.0: 9,677). Exact SHA-256 duplicates against all 10,821 VisA images: 0.
 - Split: holdout `pcb1-4` (opened once after freezing code and exports), validation `macaroni1`, `macaroni2`, `capsules`, `candle` (selection only), test `cashew`, `chewinggum`, `fryum`, `pipe_fryum` (secondary only). The Industry Biscuit cookie dataset was not present on this machine.
-- Compute: local NVIDIA Tesla T4 GPU ($0.00; Modal secrets were not configured).
+- Compute: local NVIDIA Tesla T4 GPU.
 
 ## Export check (Step 3, untrained 6-block baseline on val only)
 

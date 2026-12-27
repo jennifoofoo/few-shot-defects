@@ -58,6 +58,6 @@ Success requires all four conditions:
 
 Otherwise the outcome is "no measurable gain" and no extra runs are added.
 
-## Compute and budget note
+## Compute
 
-- 2026-12-26: `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` were not configured. Per user instruction, all runs execute locally on the NVIDIA Tesla T4 GPU on this machine (cost $0.00, within the $15 budget).
+- All runs executed on a local NVIDIA Tesla T4 GPU.
