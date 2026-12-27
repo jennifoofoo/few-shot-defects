@@ -12,7 +12,6 @@ dependencies = [
     "pillow",
     "onnx",
     "onnxruntime",
-    "onnxscript",
 ]
 
 [tool.pytest.ini_options]

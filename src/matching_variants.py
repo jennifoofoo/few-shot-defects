@@ -13,8 +13,17 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from distill_patch import VAL_CATEGORIES
-from fewshot_eval import GRID, N_DRAWS, TEST_CATEGORIES, OnnxModel, defect_patches, distances, extract, load_category
+from fewshot_eval import (
+    GRID,
+    N_DRAWS,
+    TEST_CATEGORIES,
+    VAL_CATEGORIES,
+    OnnxModel,
+    defect_patches,
+    distances,
+    extract,
+    load_category,
+)
 from size_sweep import paired_difference, summary, wins
 
 SPLITS = {

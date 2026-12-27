@@ -15,8 +15,7 @@ import torch
 import torch.nn as nn
 from onnxruntime.quantization import QuantType, quantize_dynamic
 
-from distill_patch import VAL_CATEGORIES
-from fewshot_eval import OnnxModel, extract, load_category, score
+from fewshot_eval import VAL_CATEGORIES, OnnxModel, extract, load_category, score
 from patch_student import EvaPatchStudent
 from size_sweep import summary, wins
 

@@ -21,6 +21,7 @@ import torch.nn.functional as F
 from PIL import Image
 from sklearn.metrics import roc_auc_score
 
+VAL_CATEGORIES = ["macaroni1", "macaroni2", "capsules", "candle"]
 TEST_CATEGORIES = ["cashew", "chewinggum", "fryum", "pipe_fryum"]
 SIZE = 448
 GRID = SIZE // 14
@@ -40,7 +41,7 @@ class Teacher(nn.Module):
 
 
 class Cnn(nn.Module):
-    """Off-the-shelf timm CNN: strides 16 and 32 resampled to the teacher grid."""
+    """Off-the-shelf timm CNN: strides 8 and 16 resampled to the teacher grid."""
 
     def __init__(self, name):
         super().__init__()

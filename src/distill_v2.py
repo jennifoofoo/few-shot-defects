@@ -21,8 +21,7 @@ from PIL import Image, ImageOps
 from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
 
-from distill_patch import VAL_CATEGORIES
-from fewshot_eval import DEVICE, MEAN, STD, OnnxModel, Teacher, extract, load_category, score
+from fewshot_eval import DEVICE, MEAN, STD, VAL_CATEGORIES, OnnxModel, Teacher, extract, load_category, score
 from patch_student import EvaPatchStudent
 from size_sweep import summary, wins
 

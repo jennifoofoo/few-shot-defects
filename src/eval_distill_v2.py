@@ -17,8 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-from distill_patch import VAL_CATEGORIES
-from fewshot_eval import DEVICE, TEST_CATEGORIES, OnnxModel, Teacher, extract, load_category, score
+from fewshot_eval import DEVICE, TEST_CATEGORIES, VAL_CATEGORIES, OnnxModel, Teacher, extract, load_category, score
 from size_sweep import N_BOOT, paired_difference, summary, wins
 
 HOLDOUT_CATEGORIES = ("pcb1", "pcb2", "pcb3", "pcb4")

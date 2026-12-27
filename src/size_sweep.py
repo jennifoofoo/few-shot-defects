@@ -16,9 +16,18 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from distill_patch import VAL_CATEGORIES
 from export_patch_onnx import export_and_verify
-from fewshot_eval import DEVICE, TEST_CATEGORIES, Cnn, OnnxModel, defect_patches, extract, load_category, score
+from fewshot_eval import (
+    DEVICE,
+    TEST_CATEGORIES,
+    VAL_CATEGORIES,
+    Cnn,
+    OnnxModel,
+    defect_patches,
+    extract,
+    load_category,
+    score,
+)
 from patch_student import EvaPatchStudent
 
 ROOT = Path(__file__).resolve().parent.parent

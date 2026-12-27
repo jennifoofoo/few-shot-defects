@@ -20,8 +20,6 @@
 | `exclude_sensitive` | 4.77 MB | 0.7553 | 53.7% | 0.6462 |
 | `per_channel_exclude_sensitive` | 4.83 MB | 0.7611 | 54.2% | 0.6513 |
 
-Verified that `eva02_6_default.onnx` loads and runs in `onnxruntime-web` with the `wasm` backend (`[1, 1024, 192]`).
-
 ## Recipe selection (Step 4, 8-bit ONNX on val, seed 42)
 
 | Recipe | Best epoch | Size | Val ROC-AUC | Val Hit | Selection mean |

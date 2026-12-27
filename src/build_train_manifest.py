@@ -106,6 +106,8 @@ def check_visa_duplicates(train_hashes, train_dhashes, train_paths, visa_root: P
         for p in visa_root.rglob("*")
         if p.is_file() and p.suffix.lower() in {".jpg", ".jpeg", ".png"} and "Masks" not in p.parts
     )
+    if not visa_paths:
+        raise FileNotFoundError(f"No VisA images in {visa_root}")
     with ThreadPoolExecutor(max_workers=8) as ex:
         visa_res = list(ex.map(hash_one, visa_paths))
 
