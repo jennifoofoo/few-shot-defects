@@ -13,7 +13,8 @@ from PIL import Image
 from sklearn.metrics import roc_auc_score
 import torch
 
-from fewshot_eval import MEAN, SIZE, STD, OnnxModel, distances
+from fewshot_eval import MEAN, SIZE, STD, OnnxModel
+from matching_variants import turned, variants
 
 SELECTION = Path(__file__).resolve().parent.parent / "results/cookie_test.json"
 N_ORIGINALS = 1225  # the remaining files are rotated copies
@@ -23,19 +24,26 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", type=Path, required=True)
     ap.add_argument("--onnx", type=Path, required=True)
+    ap.add_argument("--matching", default="rotate+mask", help="plain, rotate+mask, see matching_variants.py")
     args = ap.parse_args()
     model = OnnxModel(args.onnx)
 
-    def features(name):
+    def photo(name):
         im = Image.open(args.data / "Images" / name).convert("RGB").resize((SIZE, SIZE), Image.BICUBIC)
-        return model(((torch.from_numpy(np.array(im)).permute(2, 0, 1).float() / 255 - MEAN) / STD)[None])[0]
+        return ((torch.from_numpy(np.array(im)).permute(2, 0, 1).float() / 255 - MEAN) / STD)[None]
 
     references = json.loads(SELECTION.read_text())["references"]
-    bank = torch.cat([features(n) for n in references])
+    batch = torch.cat([photo(n) for n in references])
+    upright, rotated = model(batch), model(turned(batch))
+
+    def photo_score(name):
+        d = variants(upright, rotated, model(photo(name)))[args.matching]
+        return float(d[0].topk(10).values.mean())
+
     with open(args.data / "Annotations.csv") as f:
         rows = [(r["file"], r["classDescription"]) for r in csv.DictReader(f)][:N_ORIGINALS]
     rows = [r for r in rows if r[0] not in references]
-    scores = np.array([float(distances(features(n)[None], bank)[0].topk(10).values.mean()) for n, _ in rows])
+    scores = np.array([photo_score(n) for n, _ in rows])
     kinds = np.array([k for _, k in rows])
     intact = scores[kinds == "Defect_No"]
     for kind in ("all", "Defect_Shape", "Defect_Object", "Defect_Color"):

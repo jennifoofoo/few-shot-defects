@@ -1,7 +1,7 @@
 import * as ort from "onnxruntime-web/wasm";
-import { fitWithin, IMG_SIZE, imageToTensor, loadImage } from "./image.js";
+import { fitWithin, IMG_SIZE, imageToTensor, loadImage, rotateTensor } from "./image.js";
 import {
-  closestSimilarities,
+  backgroundPatches,
   GRID,
   highlightAlpha,
   highlightStrength,
@@ -37,10 +37,11 @@ const clearRefsBtn = byId("clear-refs-btn");
 const toggleMapBtn = byId("toggle-map-btn");
 
 let session = null;
+let matcher = null;
 let examples = [];
 let activeExample = null;
 let activeTestIdx = 0;
-let refs = []; // { id, thumb, feats, dim }
+let refs = []; // { id, thumb, upright, bank, dim }, bank: features of the photo rotated by 0, 90, 180 and 270 degrees
 let nextRefId = 1;
 let currentTest = null; // { feats, dim, ms, similarities: Map of ref id to Float32Array }
 let currentDists = null;
@@ -78,11 +79,20 @@ async function runTask(task, errorPrefix) {
   }
 }
 
-async function extractFeatures(image) {
-  const input = new ort.Tensor("float32", imageToTensor(image), [1, 3, IMG_SIZE, IMG_SIZE]);
+async function extractFeatures(tensor) {
+  const input = new ort.Tensor("float32", tensor, [1, 3, IMG_SIZE, IMG_SIZE]);
   const t0 = performance.now();
   const { patches } = await session.run({ image: input });
   return { feats: new Float32Array(patches.data), dim: patches.dims[2], ms: performance.now() - t0 };
+}
+
+// Cosine similarity of each test patch to its closest patch in one reference photo
+async function closestSimilarities(test, ref) {
+  const { closest } = await matcher.run({
+    test: new ort.Tensor("float32", test.feats, [PATCHES, test.dim]),
+    reference: new ort.Tensor("float32", ref.bank, [ref.bank.length / ref.dim, ref.dim]),
+  });
+  return new Float32Array(closest.data);
 }
 
 function setStageSize(width, height) {
@@ -94,7 +104,7 @@ function setStageSize(width, height) {
 }
 
 async function setTestPhoto(image) {
-  const features = await extractFeatures(image);
+  const features = await extractFeatures(imageToTensor(image));
   const photo = fitWithin(image, PHOTO_SIDE);
   image.close?.();
   setStageSize(photo.width, photo.height);
@@ -104,12 +114,19 @@ async function setTestPhoto(image) {
 }
 
 async function addRef(image) {
-  const { feats, dim } = await extractFeatures(image);
+  const tensor = imageToTensor(image);
+  const { feats: upright, dim } = await extractFeatures(tensor);
+  const bank = new Float32Array(4 * upright.length);
+  bank.set(upright);
+  for (let t = 1; t < 4; t++) {
+    await nextFrame();
+    bank.set((await extractFeatures(rotateTensor(tensor, t))).feats, t * upright.length);
+  }
   const thumb = fitWithin(image, THUMB_SIDE);
   image.close?.();
   thumb.setAttribute("role", "img");
   thumb.setAttribute("aria-label", "Intact reference");
-  refs.push({ id: nextRefId++, thumb, feats, dim });
+  refs.push({ id: nextRefId++, thumb, upright, bank, dim });
   renderRefs();
 }
 
@@ -185,11 +202,17 @@ async function compare(note = "") {
       statusLine.textContent = `Comparing with intact photo ${i + 1} of ${missing.length}...`;
       await nextFrame();
       const t0 = performance.now();
-      currentTest.similarities.set(ref.id, closestSimilarities(currentTest.feats, ref.feats, ref.dim));
+      currentTest.similarities.set(ref.id, await closestSimilarities(currentTest, ref));
       ms += performance.now() - t0;
     }
   }
-  currentDists = currentTest ? patchDistances(refs.map((r) => currentTest.similarities.get(r.id))) : null;
+  currentDists = null;
+  if (currentTest && refs.length >= MIN_REFS) {
+    currentDists = patchDistances(
+      refs.map((r) => currentTest.similarities.get(r.id)),
+      backgroundPatches(currentTest.feats, refs.map((r) => r.upright), currentTest.dim),
+    );
+  }
   renderResult();
 
   if (currentDists) {
@@ -365,15 +388,17 @@ stage.addEventListener("pointerleave", () => {
 async function init() {
   updateControls();
   try {
-    const [exampleList, model] = await Promise.all([
+    const [exampleList, model, matchModel] = await Promise.all([
       fetch("./examples/index.json").then((r) => {
         if (!r.ok) throw new Error(`the example list returned ${r.status}`);
         return r.json();
       }),
       ort.InferenceSession.create("./model/student.onnx", { executionProviders: ["wasm"] }),
+      ort.InferenceSession.create("./model/match.onnx", { executionProviders: ["wasm"] }),
     ]);
     examples = exampleList;
     session = model;
+    matcher = matchModel;
   } catch (err) {
     statusLine.textContent = `Could not load the demo: ${err.message}. Please reload the page.`;
     return;

@@ -54,3 +54,20 @@ Curves from step 0 through epoch 4 are in `results/distill_v2/val_curves.png`.
 **Success check:** 3/3 seeds beat baseline on holdout ROC-AUC (pass), hit rate within 2 pp (pass, +3.43 pp), size <= 6 MB (pass, 4.40 MB), **holdout ROC-AUC 95% CI strictly above 0 (fail, lower bound -0.0087)**.
 
 **Why:** On `pcb1-4`, the DINOv2 teacher itself (0.8637 / 53.2%) trails the untrained 6-block EVA-02 Tiny baseline (0.8941 / 59.2%), leaving little teacher signal to improve holdout ROC-AUC. On the secondary test split where DINOv2 is stronger (0.9668), Recipe C achieves a small positive paired gain (+0.0124 [0.0004, 0.0248]) while shrinking the model from 5.84 MB to 4.40 MB.
+
+## Added 2026-12-27: deviations and second measurement
+
+The training code differs from the recipes in `docs/specs/distill-v2.md`:
+
+| Recipe | Written | In `src/distill_v2.py` |
+|---|---|---|
+| A | learning rate 1.5e-3 | 3e-4, so A is not the old recipe |
+| B, C, D | projection learning rate 1e-3 | 3e-4 |
+| C, D, E | neighborhood loss with T = 0.07 | T = 0.1, plus a loss on the closest similarity |
+| D | 2 x 2 mosaics, objects at 15% to 40% of the frame | no mosaics, one photo shrunk to 40% to 75% side length |
+
+All recipes used the same rules for selection and success, so the verdict stays the same. The comparison with recipe A says nothing about the old training.
+
+The exported files were measured again on Apple Silicon. The baseline there is a separate export of the same 6 blocks. Paired difference on `pcb1-4`, all three seeds: ROC-AUC +0.0017 [-0.0131, 0.0165], hit rate +1.9 pp [-2.3, 5.8]. On the test categories the ROC-AUC gain is +0.0094 [-0.0023, 0.0216], so the small gain reported above is not confirmed.
+
+Seed 42 is now used in the demo because it replaces a weaker model, not because training helped.

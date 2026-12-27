@@ -1,0 +1,691 @@
+{
+  "references": [
+    "1052.jpg",
+    "0372.jpg",
+    "0563.jpg",
+    "1075.jpg",
+    "0390.jpg",
+    "0195.jpg",
+    "0307.jpg",
+    "0436.jpg",
+    "0423.jpg",
+    "0382.jpg"
+  ],
+  "damaged": {
+    "Defect_Shape": [
+      "0069.jpg",
+      "0914.jpg",
+      "1196.jpg",
+      "1172.jpg",
+      "1153.jpg",
+      "0033.jpg",
+      "0131.jpg",
+      "0061.jpg",
+      "0876.jpg",
+      "1151.jpg",
+      "0853.jpg",
+      "0864.jpg"
+    ],
+    "Defect_Object": [
+      "0671.jpg",
+      "0626.jpg",
+      "0597.jpg",
+      "0699.jpg",
+      "0149.jpg",
+      "0673.jpg",
+      "0684.jpg",
+      "1001.jpg",
+      "0142.jpg"
+    ],
+    "Defect_Color": [
+      "0972.jpg",
+      "0723.jpg",
+      "0576.jpg",
+      "0975.jpg",
+      "0985.jpg",
+      "0571.jpg",
+      "0958.jpg",
+      "1004.jpg",
+      "0164.jpg"
+    ]
+  },
+  "intact": [
+    "1093.jpg",
+    "0339.jpg",
+    "0190.jpg",
+    "0186.jpg",
+    "0188.jpg",
+    "0514.jpg",
+    "0459.jpg",
+    "0179.jpg",
+    "1082.jpg",
+    "0373.jpg"
+  ],
+  "versions": {
+    "previous": "student v1, plain matching",
+    "chosen": "distill-v2 recipe C seed 42, rotated references and background mask"
+  },
+  "judged": [
+    {
+      "file": "0033.jpg",
+      "kind": "Defect_Shape",
+      "version": "chosen",
+      "patch": [
+        20,
+        25
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0033.jpg",
+      "kind": "Defect_Shape",
+      "version": "previous",
+      "patch": [
+        22,
+        12
+      ],
+      "result": "miss"
+    },
+    {
+      "file": "0061.jpg",
+      "kind": "Defect_Shape",
+      "version": "previous",
+      "patch": [
+        16,
+        14
+      ],
+      "result": "miss"
+    },
+    {
+      "file": "0061.jpg",
+      "kind": "Defect_Shape",
+      "version": "chosen",
+      "patch": [
+        13,
+        23
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0069.jpg",
+      "kind": "Defect_Shape",
+      "version": "previous",
+      "patch": [
+        11,
+        10
+      ],
+      "result": "miss"
+    },
+    {
+      "file": "0069.jpg",
+      "kind": "Defect_Shape",
+      "version": "chosen",
+      "patch": [
+        27,
+        11
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0131.jpg",
+      "kind": "Defect_Shape",
+      "version": "previous",
+      "patch": [
+        19,
+        10
+      ],
+      "result": "unclear"
+    },
+    {
+      "file": "0131.jpg",
+      "kind": "Defect_Shape",
+      "version": "chosen",
+      "patch": [
+        19,
+        12
+      ],
+      "result": "unclear"
+    },
+    {
+      "file": "0142.jpg",
+      "kind": "Defect_Object",
+      "version": "previous",
+      "patch": [
+        18,
+        19
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0142.jpg",
+      "kind": "Defect_Object",
+      "version": "chosen",
+      "patch": [
+        24,
+        20
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0149.jpg",
+      "kind": "Defect_Object",
+      "version": "chosen",
+      "patch": [
+        18,
+        13
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0149.jpg",
+      "kind": "Defect_Object",
+      "version": "previous",
+      "patch": [
+        15,
+        15
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0164.jpg",
+      "kind": "Defect_Color",
+      "version": "previous",
+      "patch": [
+        16,
+        23
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0164.jpg",
+      "kind": "Defect_Color",
+      "version": "chosen",
+      "patch": [
+        5,
+        10
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0571.jpg",
+      "kind": "Defect_Color",
+      "version": "previous",
+      "patch": [
+        15,
+        15
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0571.jpg",
+      "kind": "Defect_Color",
+      "version": "chosen",
+      "patch": [
+        4,
+        8
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0576.jpg",
+      "kind": "Defect_Color",
+      "version": "previous",
+      "patch": [
+        3,
+        0
+      ],
+      "result": "unclear"
+    },
+    {
+      "file": "0576.jpg",
+      "kind": "Defect_Color",
+      "version": "chosen",
+      "patch": [
+        3,
+        0
+      ],
+      "result": "unclear"
+    },
+    {
+      "file": "0597.jpg",
+      "kind": "Defect_Object",
+      "version": "previous",
+      "patch": [
+        14,
+        16
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0597.jpg",
+      "kind": "Defect_Object",
+      "version": "chosen",
+      "patch": [
+        13,
+        14
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0626.jpg",
+      "kind": "Defect_Object",
+      "version": "previous",
+      "patch": [
+        19,
+        2
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0626.jpg",
+      "kind": "Defect_Object",
+      "version": "chosen",
+      "patch": [
+        23,
+        4
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0671.jpg",
+      "kind": "Defect_Object",
+      "version": "previous",
+      "patch": [
+        16,
+        17
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0671.jpg",
+      "kind": "Defect_Object",
+      "version": "chosen",
+      "patch": [
+        12,
+        6
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0673.jpg",
+      "kind": "Defect_Object",
+      "version": "previous",
+      "patch": [
+        22,
+        14
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0673.jpg",
+      "kind": "Defect_Object",
+      "version": "chosen",
+      "patch": [
+        15,
+        15
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0684.jpg",
+      "kind": "Defect_Object",
+      "version": "chosen",
+      "patch": [
+        14,
+        7
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0684.jpg",
+      "kind": "Defect_Object",
+      "version": "previous",
+      "patch": [
+        16,
+        6
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0699.jpg",
+      "kind": "Defect_Object",
+      "version": "chosen",
+      "patch": [
+        19,
+        3
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0699.jpg",
+      "kind": "Defect_Object",
+      "version": "previous",
+      "patch": [
+        20,
+        2
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0723.jpg",
+      "kind": "Defect_Color",
+      "version": "chosen",
+      "patch": [
+        21,
+        23
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0723.jpg",
+      "kind": "Defect_Color",
+      "version": "previous",
+      "patch": [
+        19,
+        26
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0853.jpg",
+      "kind": "Defect_Shape",
+      "version": "previous",
+      "patch": [
+        14,
+        1
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0853.jpg",
+      "kind": "Defect_Shape",
+      "version": "chosen",
+      "patch": [
+        14,
+        1
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0864.jpg",
+      "kind": "Defect_Shape",
+      "version": "previous",
+      "patch": [
+        24,
+        7
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0864.jpg",
+      "kind": "Defect_Shape",
+      "version": "chosen",
+      "patch": [
+        10,
+        7
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0876.jpg",
+      "kind": "Defect_Shape",
+      "version": "previous",
+      "patch": [
+        10,
+        15
+      ],
+      "result": "miss"
+    },
+    {
+      "file": "0876.jpg",
+      "kind": "Defect_Shape",
+      "version": "chosen",
+      "patch": [
+        15,
+        23
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0914.jpg",
+      "kind": "Defect_Shape",
+      "version": "previous",
+      "patch": [
+        13,
+        28
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0914.jpg",
+      "kind": "Defect_Shape",
+      "version": "chosen",
+      "patch": [
+        11,
+        2
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0958.jpg",
+      "kind": "Defect_Color",
+      "version": "previous",
+      "patch": [
+        23,
+        9
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0958.jpg",
+      "kind": "Defect_Color",
+      "version": "chosen",
+      "patch": [
+        24,
+        9
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0972.jpg",
+      "kind": "Defect_Color",
+      "version": "chosen",
+      "patch": [
+        6,
+        11
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0972.jpg",
+      "kind": "Defect_Color",
+      "version": "previous",
+      "patch": [
+        4,
+        14
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0975.jpg",
+      "kind": "Defect_Color",
+      "version": "previous",
+      "patch": [
+        22,
+        7
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0975.jpg",
+      "kind": "Defect_Color",
+      "version": "chosen",
+      "patch": [
+        21,
+        6
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0985.jpg",
+      "kind": "Defect_Color",
+      "version": "chosen",
+      "patch": [
+        18,
+        19
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "0985.jpg",
+      "kind": "Defect_Color",
+      "version": "previous",
+      "patch": [
+        20,
+        20
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "1001.jpg",
+      "kind": "Defect_Object",
+      "version": "previous",
+      "patch": [
+        25,
+        29
+      ],
+      "result": "unclear"
+    },
+    {
+      "file": "1001.jpg",
+      "kind": "Defect_Object",
+      "version": "chosen",
+      "patch": [
+        0,
+        10
+      ],
+      "result": "unclear"
+    },
+    {
+      "file": "1004.jpg",
+      "kind": "Defect_Color",
+      "version": "chosen",
+      "patch": [
+        8,
+        22
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "1004.jpg",
+      "kind": "Defect_Color",
+      "version": "previous",
+      "patch": [
+        17,
+        9
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "1151.jpg",
+      "kind": "Defect_Shape",
+      "version": "previous",
+      "patch": [
+        9,
+        29
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "1151.jpg",
+      "kind": "Defect_Shape",
+      "version": "chosen",
+      "patch": [
+        23,
+        26
+      ],
+      "result": "unclear"
+    },
+    {
+      "file": "1153.jpg",
+      "kind": "Defect_Shape",
+      "version": "chosen",
+      "patch": [
+        9,
+        23
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "1153.jpg",
+      "kind": "Defect_Shape",
+      "version": "previous",
+      "patch": [
+        2,
+        16
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "1172.jpg",
+      "kind": "Defect_Shape",
+      "version": "chosen",
+      "patch": [
+        5,
+        23
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "1172.jpg",
+      "kind": "Defect_Shape",
+      "version": "previous",
+      "patch": [
+        3,
+        23
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "1196.jpg",
+      "kind": "Defect_Shape",
+      "version": "previous",
+      "patch": [
+        9,
+        27
+      ],
+      "result": "hit"
+    },
+    {
+      "file": "1196.jpg",
+      "kind": "Defect_Shape",
+      "version": "chosen",
+      "patch": [
+        10,
+        14
+      ],
+      "result": "hit"
+    }
+  ],
+  "counts": {
+    "previous": {
+      "miss": 4,
+      "unclear": 3,
+      "hit": 23
+    },
+    "chosen": {
+      "hit": 26,
+      "unclear": 4
+    }
+  },
+  "roc_auc_all_1215_photos": {
+    "previous": 0.961,
+    "chosen": {
+      "all": 0.971,
+      "Defect_Shape": 0.9535,
+      "Defect_Object": 0.9997,
+      "Defect_Color": 0.9993
+    },
+    "current_student_plain_matching": 0.9476
+  }
+}

@@ -73,3 +73,19 @@ export function imageToTensor(source) {
   }
   return out;
 }
+
+// Quarter turns of a square [3, size, size] tensor
+export function rotateTensor(tensor, turns, size = IMG_SIZE) {
+  let current = tensor;
+  for (let t = 0; t < turns; t++) {
+    const out = new Float32Array(current.length);
+    for (let c = 0; c < 3; c++) {
+      const plane = c * size * size;
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) out[plane + y * size + x] = current[plane + x * size + size - 1 - y];
+      }
+    }
+    current = out;
+  }
+  return current;
+}

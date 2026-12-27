@@ -48,6 +48,7 @@ Go live
 ## Test cases
 
 - Browser and Python highlight the same patch for the bundled example photos, and patch distances differ by less than 0.1. The 8-bit model already varies by about 0.02 between ONNX Runtime settings.
+- Status 2026-12-27: missed for 5 of 9 example photos since the background mask was added. With identical features, page and Python agree to 1e-6. The rest comes from image resizing and 8-bit arithmetic, which can move single patches across the background threshold. The circle is on the damage in all 6 damaged examples.
 - An intact photo that is also in memory gives distances close to 0.
 - Fewer than 5 intact photos shows a hint and no result.
 - Removing an intact photo updates the result.

@@ -6,7 +6,7 @@
     <title>multa-edge</title>
     <meta
       name="description"
-      content="Few-shot defect highlighting in the browser using a 5.8 MB ONNX model distilled from DINOv2."
+      content="Few-shot defect highlighting in the browser using a 4.4 MB ONNX model distilled from DINOv2."
     />
     <meta property="og:title" content="multa-edge" />
     <meta
@@ -24,8 +24,11 @@
     <main>
       <h1>multa-edge</h1>
       <p class="intro-text">
+        A small experiment: how small can a model get and still find damage from a few photos of intact objects?
+      </p>
+      <p class="intro-text">
         Show 5 to 10 photos of intact objects of the same kind, then upload a new photo to highlight unusual spots.
-        Everything runs locally in your browser with a 5.8 MB ONNX model distilled from DINOv2. Your photos stay on
+        Everything runs locally in your browser with a 4.4 MB ONNX model distilled from DINOv2. Your photos stay on
         your device.
       </p>
 
@@ -41,7 +44,7 @@
         </figcaption>
       </figure>
 
-      <p class="verdict" id="status-line" role="status">Loading the 5.8 MB ONNX model...</p>
+      <p class="verdict" id="status-line" role="status">Loading the 4.4 MB ONNX model...</p>
 
       <p class="actions">
         <span id="test-choices" class="inline-group"></span>
@@ -69,8 +72,9 @@
       <h2>How it works</h2>
       <p class="muted">
         Each photo is turned into 32 x 32 normalized patch features. The features of your intact photos are kept in
-        memory (nothing is trained in the browser). For a new photo, each patch is compared against its closest stored
-        patch, and patches without a close match are highlighted.
+        memory, also rotated by 90, 180 and 270 degrees (nothing is trained in the browser). For a new photo, each patch
+        is compared against its closest stored patch, and patches without a close match are highlighted. Patches that
+        look like the border of the intact photos count as background and are ignored.
       </p>
 
       <p class="muted">
@@ -81,7 +85,7 @@
       <h2>Limitations</h2>
       <ul>
         <li>Objects have to look alike and be photographed from a similar angle.</li>
-        <li>The background should be plain and consistent across photos.</li>
+        <li>The background should be plain and consistent across photos, and visible around the object.</li>
         <li>Small or low-contrast scratches and dents can be missed.</li>
         <li>The circle marks the most unusual spot in every photo, also in intact ones. The color shows how unusual it is.
           The page gives no damaged yes/no verdict.</li>
@@ -119,16 +123,22 @@
               <td class="num">3.7 MB</td>
             </tr>
             <tr>
-              <td>EVA-02 Tiny, 9 blocks (not distilled, 8-bit)</td>
-              <td class="num">0.911</td>
-              <td class="num">82.5%</td>
-              <td class="num">5.8 MB</td>
+              <td>EVA-02 Tiny, 6 blocks (not distilled, 8-bit)</td>
+              <td class="num">0.935</td>
+              <td class="num">87.5%</td>
+              <td class="num">4.3 MB</td>
+            </tr>
+            <tr>
+              <td>Distilled student (8-bit)</td>
+              <td class="num">0.946</td>
+              <td class="num">86.9%</td>
+              <td class="num">4.4 MB</td>
             </tr>
             <tr class="highlight">
-              <td>Distilled student (this page)</td>
-              <td class="num">0.931</td>
-              <td class="num">85.4%</td>
-              <td class="num">5.8 MB</td>
+              <td>Distilled student with rotated references and background mask (this page)</td>
+              <td class="num">0.956</td>
+              <td class="num">91.0%</td>
+              <td class="num">4.4 MB</td>
             </tr>
             <tr>
               <td>DINOv2 ViT-S/14 (8-bit ONNX)</td>
@@ -146,10 +156,10 @@
         </table>
       </div>
       <p class="muted table-note">
-        The difference to EVA-02 Tiny without distillation is within the uncertainty. On four harder VisA categories
-        (macaroni1, macaroni2, capsules, candle), the distilled student reaches 0.744 ROC-AUC and a 47.2% hit rate,
-        DINOv2 0.814 and 69.0%. Those photos show several small objects at once. The page
-        works best with one object that fills the frame.
+        Only the row for this page uses rotated references and the background mask. The gain from distillation is within
+        the uncertainty. On four harder VisA categories (macaroni1, macaroni2, capsules, candle), this page reaches 0.789
+        ROC-AUC and a 61.5% hit rate, on circuit boards (pcb1 to pcb4) 0.873 and 66.5%. The page works best with one
+        object that fills most of the frame.
       </p>
 
       <footer>
