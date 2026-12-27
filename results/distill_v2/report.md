@@ -2,7 +2,7 @@
 
 **Question:** Does training EVA-02 Tiny (first 6 blocks) with DINOv2 ViT-S/14 as teacher beat the same 6 blocks without training, both exported to 8-bit ONNX with the same export settings?
 
-**Verdict: no measurable gain** under the pre-registered holdout rule (`web/` left unchanged).
+**Verdict: no measurable gain** under the pre-registered holdout rule.
 
 ## Protocol and data
 
@@ -70,4 +70,4 @@ All recipes used the same rules for selection and success, so the verdict stays 
 
 The exported files were measured again on Apple Silicon. The baseline there is a separate export of the same 6 blocks. Paired difference on `pcb1-4`, all three seeds: ROC-AUC +0.0017 [-0.0131, 0.0165], hit rate +1.9 pp [-2.3, 5.8]. On the test categories the ROC-AUC gain is +0.0094 [-0.0023, 0.0216], so the small gain reported above is not confirmed.
 
-Seed 42 is now used in the demo because it replaces a weaker model, not because training helped.
+Seed 42 is kept as `models/student.onnx` because it replaces a weaker model, not because training helped.

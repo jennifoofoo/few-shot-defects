@@ -1,14 +1,18 @@
-# multa-edge
+# Few-shot defects
 
 A small experiment: how small can a model get and still find damage from a few photos of intact objects?
 
-Few-shot defect highlighting in the browser. A small network turns each photo into 32 x 32 patch features. Every patch of a new photo is compared with the closest patch from 5 to 10 photos of intact objects, and patches without a close match are highlighted. Photos stay on the device and nothing is trained in the browser.
+A small network turns each photo into 32 x 32 patch features. Every patch of a new photo is compared with the closest patch from 5 to 10 photos of intact objects, and patches without a close match are highlighted. The network is 4.4 MB, and nothing is trained on the objects themselves.
 
-The method is the one from [PatchCore](https://arxiv.org/abs/2106.08265) and [AnomalyDINO](https://arxiv.org/abs/2405.14529). This repository makes it small enough to run in a phone browser.
+The method is the one from [PatchCore](https://arxiv.org/abs/2106.08265) and [AnomalyDINO](https://arxiv.org/abs/2405.14529). This repository tests how small the network can be.
+
+![Three damaged objects and the highlighted spots](results/examples.jpg)
+
+Top: photos of damaged objects. Bottom: the highlight after seeing 6 intact ones. Selected examples from [VisA](https://github.com/amazon-science/spot-diff) (CC BY 4.0), cropped and resized.
 
 ## Benchmark
 
-Four VisA categories (cashew, chewinggum, fryum, pipe_fryum) that were used neither for training nor for choosing the checkpoint, with 10 intact photos and simulated hand-held changes. Hit rate is the share of damaged photos where the most unusual patch lies on the damage or directly next to it. Brackets are 95% bootstrap intervals over photos. The setup differs from the usual VisA protocol, so the numbers cannot be compared with published ones. All rows except the demo use plain matching.
+Four VisA categories (cashew, chewinggum, fryum, pipe_fryum) that were used neither for training nor for choosing the checkpoint, with 10 intact photos and simulated hand-held changes. Hit rate is the share of damaged photos where the most unusual patch lies on the damage or directly next to it. Brackets are 95% bootstrap intervals over photos. The setup differs from the usual VisA protocol, so the numbers cannot be compared with published ones. All rows except the final version use plain matching.
 
 | Model | ROC-AUC | Hit rate | Size |
 |---|---:|---:|---:|
@@ -19,14 +23,14 @@ Four VisA categories (cashew, chewinggum, fryum, pipe_fryum) that were used neit
 | EVA-02 Tiny, first 9 blocks (8-bit) | 0.911 [0.885, 0.935] | 82.5% [78.1, 86.4] | 5.8 MB |
 | First student, 9 blocks (8-bit) | 0.931 [0.910, 0.952] | 85.4% [81.3, 89.2] | 5.8 MB |
 | Current student, 6 blocks (8-bit) | 0.946 [0.926, 0.964] | 86.9% [83.2, 90.4] | 4.4 MB |
-| **Demo: current student, rotated references, background mask** | 0.956 [0.940, 0.971] | 91.0% [87.6, 93.9] | 4.4 MB |
+| **Final version: current student, rotated references, background mask** | 0.956 [0.940, 0.971] | 91.0% [87.6, 93.9] | 4.4 MB |
 | DINOv2 ViT-S/14, teacher | 0.967 [0.953, 0.979] | 90.3% [87.1, 93.3] | 87.8 MB |
 
 ### Training brought no measurable gain
 
 The student is the first 6 blocks of EVA-02 Tiny, trained to reproduce DINOv2 features (`distill-v2`, recipe C, seed 42). The rules were written down before the training ([docs/specs/distill-v2.md](docs/specs/distill-v2.md)). On the holdout categories (`pcb1` to `pcb4`), the three seeds are on average slightly better than the same 6 blocks without training, but the difference is within the uncertainty: ROC-AUC +0.005 [-0.009, 0.020] on the training machine and +0.002 [-0.013, 0.017] when measured again on a Mac, where seed 42 is just below the untrained blocks. The recipes in the code differ from the written ones in several points, listed in [results/distill_v2/report.md](results/distill_v2/report.md).
 
-The first student (9 blocks, 5.8 MB) was in the demo before. It is clearly weaker on circuit boards, although intact photos of them were part of its training data.
+The first student (9 blocks, 5.8 MB) is clearly weaker on circuit boards, although intact photos of them were part of its training data.
 
 | 8-bit, plain matching | Snacks | Validation | Circuit boards |
 |---|---:|---:|---:|
@@ -58,20 +62,9 @@ Hit rate on all eight categories, with defects split into thirds by area within 
 
 On 30 randomly drawn photos of damaged cookies from the [Industry Biscuit (Cookie)](https://www.kaggle.com/datasets/imonbilk/industry-biscuit-cookie-dataset) dataset, the circle was on the damage in 26 photos and unclear in 4. The previous version reached 23, with 3 unclear and 4 misses. The pictures were judged by eye, without knowing which version had produced them. The difference is too small to prove an improvement. ROC-AUC over 1,215 photos is 0.971, compared with 0.961 for the previous version. These are cropped industrial photos. A test with own phone photos is still open.
 
-All numbers are in `results/`, the spec is in [docs/specs/defect-demo.md](docs/specs/defect-demo.md). Results of the 8-bit models vary slightly between machines.
+All numbers are in `results/`. Results of the 8-bit models vary slightly between machines.
 
-## Web demo
-
-```bash
-cd web
-npm install
-npm run dev
-npm test
-```
-
-For deployment (e.g. Vercel), set the root directory to `web`, build command to `npm run build`, and output directory to `dist`.
-
-## Evaluate and export
+## Run it
 
 Download [VisA](https://github.com/amazon-science/spot-diff) to `data/visa` first.
 
@@ -79,13 +72,12 @@ Download [VisA](https://github.com/amazon-science/spot-diff) to `data/visa` firs
 uv sync
 uv run pytest
 uv run python src/fewshot_eval.py --data data/visa --model teacher
-uv run python src/fewshot_eval.py --data data/visa --onnx web/public/model/student.onnx
+uv run python src/fewshot_eval.py --data data/visa --onnx models/student.onnx
 uv run python src/size_sweep.py --data data/visa
 uv run python src/plot_size_sweep.py
 uv run python src/export_patch_onnx.py --teacher --out data/teacher_int8.onnx
-uv run python src/export_match.py --out web/public/model/match.onnx
 uv run python src/matching_variants.py --data data/visa --split validation \
-  --models new=web/public/model/student.onnx --out results/matching_validation.json
+  --models new=models/student.onnx --out results/matching_validation.json
 ```
 
 The first student was trained with `src/distill_patch.py`. The script that builds its image list (`data/cache/distill_train_manifest.json`) and the arguments of the final run are not in the repository, so the training cannot be repeated exactly. The data sources are listed in `results/defect_distill_summary.json`.
@@ -106,25 +98,3 @@ uv run python src/eval_distill_v2.py \
           data/distill_v2/recipe_C_seed44/best_int8.onnx \
   --out results/distill_v2/final_eval.json
 ```
-
-## Earlier experiment: grading refurbished appliances
-
-Predicts `quality_label == "Excellent"` for 2,160 refurbished household appliances from [TudoBonus](https://huggingface.co/datasets/TudoBonus/tudobonus) (CC BY 4.0). A teacher combining DINOv2 patch-attention and TabICLv2 is distilled into a 4 MB student. Evaluated with 5-fold GroupKFold by SKU, so test product models are unseen during training. Only intake metadata is used; post-inspection notes are dropped.
-
-| Model | ROC-AUC | PR-AUC | Brier | Size |
-|---|---:|---:|---:|---|
-| DINOv2 CLS-only | 0.7275 | 0.4724 | 0.1769 | GPU |
-| Student (labels only) | 0.7480 | 0.4921 | 0.1694 | 4.05 MB |
-| DINOv2 patch-attention | 0.7598 | 0.5015 | 0.1687 | GPU |
-| TabICLv2 (table only) | 0.7650 | 0.5087 | 0.1584 | GPU |
-| Student distilled (ONNX) | 0.7665 | 0.5063 | 0.1588 | 4.05 MB |
-| Teacher (DINOv2 + TabICLv2) | 0.7770 | 0.5204 | 0.1563 | GPU |
-
-```bash
-uv run python src/data.py
-uv run python src/teacher.py
-uv run python src/distill.py
-uv run python src/export_onnx.py
-```
-
-The export is written to `results/grading/`.

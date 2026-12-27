@@ -124,7 +124,7 @@ def check_visa_duplicates(train_hashes, train_dhashes, train_paths, visa_root: P
     near = []
     for vp, (vsha, vdh) in zip(visa_paths, visa_res):
         if vsha in train_sha_set:
-            exact.append(str(vp))
+            exact.append(str(vp.relative_to(visa_root.parent.parent)))
         xor = np.bitwise_xor(train_dh, np.uint64(vdh))
         # Popcount via uint8 view
         bytes_view = xor.view(np.uint8).reshape(-1, 8)
@@ -133,7 +133,7 @@ def check_visa_duplicates(train_hashes, train_dhashes, train_paths, visa_root: P
         min_h = int(ham.min())
         if min_h <= max_hamming:
             idx = int(ham.argmin())
-            near.append({"visa": str(vp), "train": train_paths[idx], "hamming": min_h})
+            near.append({"visa": str(vp.relative_to(visa_root.parent.parent)), "train": train_paths[idx], "hamming": min_h})
 
     return {
         "visa_images_checked": len(visa_paths),

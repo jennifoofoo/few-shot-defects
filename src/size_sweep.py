@@ -136,7 +136,7 @@ def main():
         for n in depths
     ]
     models.append({"id": cnn, "size_mb": onnx_size(cnn, 0, args.onnx_dir)})
-    student = ROOT / "web/public/model/student.onnx"
+    student = ROOT / "models/student_v1.onnx"
     models.append({"id": "student", "blocks": 9, "size_mb": student.stat().st_size / 1e6})
     models += [{"id": f"{i}_int8", "size_mb": (args.onnx_dir / f"{i}.onnx").stat().st_size / 1e6} for i in int8]
 

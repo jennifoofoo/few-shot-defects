@@ -1,5 +1,5 @@
 {
-  "model": "web/public/model/teacher_int8.onnx",
+  "model": "data/teacher_int8.onnx",
   "k": 10,
   "cashew": {
     "auc": 0.9477777777777777,

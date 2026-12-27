@@ -1,6 +1,6 @@
 """ROC-AUC on the Industry Biscuit (Cookie) dataset with the ten intact photos listed in results/cookie_test.json.
 
-    uv run python src/cookie_eval.py --data data/cookie/IndustryBiscuit --onnx web/public/model/student.onnx
+    uv run python src/cookie_eval.py --data data/cookie/IndustryBiscuit --onnx models/student.onnx
 """
 
 import argparse

@@ -100,7 +100,7 @@ def main():
     ap.add_argument("--data", type=Path, default=Path("data/visa"))
     ap.add_argument("--baseline", type=Path, required=True)
     ap.add_argument("--seeds", type=Path, nargs=3, required=True)
-    ap.add_argument("--old-student", type=Path, default=Path("web/public/model/student.onnx"))
+    ap.add_argument("--old-student", type=Path, default=Path("models/student_v1.onnx"))
     ap.add_argument("--out", type=Path, default=Path("results/distill_v2/final_eval.json"))
     args = ap.parse_args()
 

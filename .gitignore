@@ -3,9 +3,6 @@ __pycache__/
 *.pyc
 data/
 .DS_Store
-web/node_modules/
-web/dist/
 *.pt
 *.npz
-catboost_info/
-results/grading/
+

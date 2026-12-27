@@ -1,20 +1,15 @@
 [project]
-name = "multa-edge"
+name = "few-shot-defects"
 version = "0.1.0"
-description = "Few-shot defect highlighting in the browser with a small ONNX model distilled from DINOv2."
+description = "Finding damage from a few photos of intact objects with a 4.4 MB ONNX model."
 requires-python = ">=3.11,<3.13"
 dependencies = [
     "torch",
     "torchvision",
     "timm",
-    "tabicl",
-    "catboost",
     "scikit-learn",
-    "pandas",
     "numpy",
     "pillow",
-    "requests",
-    "huggingface-hub",
     "onnx",
     "onnxruntime",
     "onnxscript",

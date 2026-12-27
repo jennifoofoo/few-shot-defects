@@ -1,5 +1,5 @@
 {
-  "model": "web/public/model/student.onnx",
+  "model": "models/student_v1.onnx",
   "k": 10,
   "macaroni1": {
     "auc": 0.7077777777777777,

@@ -29,52 +29,52 @@
     "near_duplicates": 1106,
     "near_examples": [
       {
-        "visa": "/home/ubuntu/repos/multa-edge/data/visa/candle/Data/Images/Anomaly/000.JPG",
+        "visa": "data/visa/candle/Data/Images/Anomaly/000.JPG",
         "train": "data/coco/val2017/000000343937.jpg",
         "hamming": 4
       },
       {
-        "visa": "/home/ubuntu/repos/multa-edge/data/visa/candle/Data/Images/Anomaly/001.JPG",
+        "visa": "data/visa/candle/Data/Images/Anomaly/001.JPG",
         "train": "data/coco/val2017/000000343937.jpg",
         "hamming": 4
       },
       {
-        "visa": "/home/ubuntu/repos/multa-edge/data/visa/candle/Data/Images/Anomaly/002.JPG",
+        "visa": "data/visa/candle/Data/Images/Anomaly/002.JPG",
         "train": "data/coco/val2017/000000343937.jpg",
         "hamming": 4
       },
       {
-        "visa": "/home/ubuntu/repos/multa-edge/data/visa/candle/Data/Images/Anomaly/003.JPG",
+        "visa": "data/visa/candle/Data/Images/Anomaly/003.JPG",
         "train": "data/coco/val2017/000000343937.jpg",
         "hamming": 4
       },
       {
-        "visa": "/home/ubuntu/repos/multa-edge/data/visa/candle/Data/Images/Anomaly/004.JPG",
+        "visa": "data/visa/candle/Data/Images/Anomaly/004.JPG",
         "train": "data/coco/val2017/000000343937.jpg",
         "hamming": 4
       },
       {
-        "visa": "/home/ubuntu/repos/multa-edge/data/visa/candle/Data/Images/Anomaly/005.JPG",
+        "visa": "data/visa/candle/Data/Images/Anomaly/005.JPG",
         "train": "data/coco/val2017/000000343937.jpg",
         "hamming": 4
       },
       {
-        "visa": "/home/ubuntu/repos/multa-edge/data/visa/candle/Data/Images/Anomaly/006.JPG",
+        "visa": "data/visa/candle/Data/Images/Anomaly/006.JPG",
         "train": "data/coco/val2017/000000343937.jpg",
         "hamming": 4
       },
       {
-        "visa": "/home/ubuntu/repos/multa-edge/data/visa/candle/Data/Images/Anomaly/007.JPG",
+        "visa": "data/visa/candle/Data/Images/Anomaly/007.JPG",
         "train": "data/coco/val2017/000000343937.jpg",
         "hamming": 4
       },
       {
-        "visa": "/home/ubuntu/repos/multa-edge/data/visa/candle/Data/Images/Anomaly/008.JPG",
+        "visa": "data/visa/candle/Data/Images/Anomaly/008.JPG",
         "train": "data/coco/val2017/000000343937.jpg",
         "hamming": 4
       },
       {
-        "visa": "/home/ubuntu/repos/multa-edge/data/visa/candle/Data/Images/Anomaly/009.JPG",
+        "visa": "data/visa/candle/Data/Images/Anomaly/009.JPG",
         "train": "data/coco/val2017/000000343937.jpg",
         "hamming": 4
       }
