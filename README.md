@@ -26,9 +26,7 @@ Measured on VisA with 10 intact photos per object. I randomly rotated, zoomed an
 
 Two things helped: adding rotated copies of the intact photos and ignoring the background. Together they raise the hit rate by about 4 percentage points, although ROC-AUC on circuit boards drops by 0.02. I chose them on the photos with several small objects. DINOv2 without them reaches 0.963 and 90% on the snacks.
 
-The training didn't measurably help. The same 6 blocks without it do about as well.
-
-More models, confidence intervals and a test on cookies are in [docs/results.md](docs/results.md).
+The training (on photos from COCO, Caltech-101 and TudoBonus) didn't measurably help. The same 6 blocks without it do about as well.
 
 ## Limits
 
@@ -45,4 +43,4 @@ uv run python src/matching_variants.py --data data/visa --split test \
   --models student=models/student.onnx --out data/test.json
 ```
 
-The snack numbers from the table are in the row `student/rotate+mask`. The training commands are in [docs/results.md](docs/results.md).
+The snack numbers from the table are in the row `student/rotate+mask`.

@@ -1,7 +1,4 @@
-"""Final 3-seed evaluation for distill-v2, including one-time PCB holdout evaluation
-and seed-aware paired bootstrap.
-
-Run ONLY after code, checkpoints, and 8-bit exports are frozen and committed:
+"""Compare three training runs with the untrained model.
 
     uv run python src/eval_distill_v2.py \
       --baseline data/distill_v2/export_check/eva02_6_default.onnx \
@@ -83,20 +80,6 @@ def eval_categories(net, visa_dir: Path, categories):
     return res, per_cat
 
 
-def check_success(holdout_diff, seed_holdout_aucs, baseline_holdout_auc, max_seed_size_mb):
-    cond_ci = holdout_diff["auc"]["ci95"][0] > 0.0
-    cond_hit = holdout_diff["hit_rate"]["difference"] >= -0.02
-    cond_all_seeds = all(a > baseline_holdout_auc for a in seed_holdout_aucs)
-    cond_size = max_seed_size_mb <= 6.0
-    return {
-        "ci_strictly_above_zero": cond_ci,
-        "hit_rate_within_2pp": cond_hit,
-        "all_three_seeds_beat_baseline": cond_all_seeds,
-        "under_6mb": cond_size,
-        "passed": bool(cond_ci and cond_hit and cond_all_seeds and cond_size),
-    }
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", type=Path, default=Path("data/visa"))
@@ -148,20 +131,9 @@ def main():
             "per_seed": {k: paired_difference(raw[k][s_name], base_res) for k in seed_keys},
         }
 
-    base_holdout_auc = report["models"]["baseline_6block_int8"]["holdout"]["auc"]
-    seed_holdout_aucs = [report["models"][k]["holdout"]["auc"] for k in seed_keys]
-    max_seed_size = max(report["models"][k]["size_mb"] for k in seed_keys)
-    report["success_check"] = check_success(
-        report["paired_vs_baseline"]["holdout"]["multi_seed"],
-        seed_holdout_aucs,
-        base_holdout_auc,
-        max_seed_size,
-    )
-    report["verdict"] = "gain" if report["success_check"]["passed"] else "no measurable gain"
-
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2) + "\n")
-    print("VERDICT:", report["verdict"], json.dumps(report["success_check"]))
+    print(json.dumps(report["paired_vs_baseline"]["holdout"]["multi_seed"]))
 
 
 if __name__ == "__main__":

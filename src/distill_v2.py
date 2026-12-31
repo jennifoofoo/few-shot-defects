@@ -1,7 +1,7 @@
-"""Distill DINOv2 ViT-S/14 patch features into 6-block EVA-02 Tiny (distill-v2).
+"""Train the first 6 blocks of EVA-02 Tiny to imitate DINOv2 ViT-S/14.
 
-Uses only the pre-registered non-VisA manifest (results/distill_v2/train_manifest.json)
-and selects exclusively on VisA validation categories (macaroni1, macaroni2, capsules, candle).
+Trains on the photos in results/distill_v2/train_manifest.json (none from VisA)
+and picks the best epoch on macaroni1, macaroni2, capsules and candle.
 
     uv run python src/distill_v2.py --recipe A --seed 42
 """

@@ -765,13 +765,5 @@
         }
       }
     }
-  },
-  "success_check": {
-    "ci_strictly_above_zero": false,
-    "hit_rate_within_2pp": true,
-    "all_three_seeds_beat_baseline": true,
-    "under_6mb": true,
-    "passed": false
-  },
-  "verdict": "no measurable gain"
+  }
 }

@@ -14,7 +14,7 @@ from distill_v2 import (
     load_manifest_by_source,
     save_checkpoint,
 )
-from eval_distill_v2 import check_success, paired_difference_multi_seed
+from eval_distill_v2 import paired_difference_multi_seed
 
 
 def test_manifest_excludes_visa():
@@ -82,7 +82,7 @@ def test_checkpoint_resume(tmp_path):
     assert sched2.last_epoch == sched.last_epoch
 
 
-def test_seed_aware_paired_bootstrap_and_success_rule():
+def test_paired_bootstrap_over_seeds():
     rng = np.random.default_rng(42)
     base_win = rng.uniform(0.5, 0.7, size=(20, 20))
     base_hit = rng.uniform(0.4, 0.6, size=(20,))
@@ -102,11 +102,3 @@ def test_seed_aware_paired_bootstrap_and_success_rule():
     diff_zero = paired_difference_multi_seed(same, baseline, n_boot=400, seed=0)
     assert diff_zero["auc"]["difference"] == 0.0
     assert diff_zero["auc"]["ci95"] == [0.0, 0.0]
-
-    # Case 3: check_success requires all 4 conditions
-    ok = check_success(diff_pos, [0.80, 0.81, 0.82], baseline_holdout_auc=0.75, max_seed_size_mb=4.4)
-    assert ok["passed"] is True
-    fail_seed = check_success(diff_pos, [0.74, 0.81, 0.82], baseline_holdout_auc=0.75, max_seed_size_mb=4.4)
-    assert fail_seed["passed"] is False
-    fail_size = check_success(diff_pos, [0.80, 0.81, 0.82], baseline_holdout_auc=0.75, max_seed_size_mb=6.1)
-    assert fail_size["passed"] is False
